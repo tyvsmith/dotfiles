@@ -123,6 +123,9 @@ Profiles with `mise: true` install every package that declares a `mise:` backend
 - Devpods run Debian 12 (glibc 2.36). Some upstream gnu builds need newer glibc: pick a static build with `mise_opts: { matching: "musl" }` or hold a version line with `mise_version`. The install script warns about any managed binary `ldd` cannot resolve.
 - Reset a machine's lockfile to exactly the repo's (drops stale entries, including local-only pins): `scripts/mise-lock --force-overwrite` on that machine.
 
+**Local PKGBUILDs (Arch):**
+Packages on no Arch repo or AUR live as PKGBUILDs in `pkgbuilds/<name>/` (outside `home/`). `~/.config/paru/paru.conf` registers the repo as paru's `[dotfiles]` PKGBUILD repository (`Url` = this checkout, `Path = pkgbuilds`), so `pacman: <name>` in `packages.yaml` installs it and `paru -Syu` upgrades it like an AUR package. paru reads the **committed** state (refresh with `paru -Sya`); an uncommitted PKGBUILD is invisible to it. To upgrade, bump `pkgver` and `sha256sums`, regenerate `.SRCINFO` (`makepkg --printsrcinfo > .SRCINFO`), and commit.
+
 **Debian/Ubuntu apt availability:**
 The apt install script uses runtime `apt-cache` checks to determine package availability, so it works correctly across different Debian/Ubuntu versions without static exclusion lists. Packages available in Ubuntu 24.04 but missing in Debian Bookworm (e.g., eza, sd, git-delta, gping, yq, hyperfine) will be installed where available and skipped with warnings where not.
 

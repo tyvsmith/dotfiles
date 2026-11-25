@@ -1,0 +1,50 @@
+#
+# ~/.config/paru/paru.conf
+#
+# NOTE: paru uses the FIRST config it finds and does NOT merge. This file
+# fully replaces /etc/paru.conf, so the original options are carried over
+# below, followed by supply-chain review / hardening additions.
+#
+# See paru.conf(5) for the full option list.
+#
+
+[options]
+
+# --- carried over verbatim from /etc/paru.conf ---
+PgpFetch
+Devel
+Provides
+DevelSuffixes = -git -cvs -svn -bzr -darcs -always -hg -fossil
+
+# --- supply-chain review / hardening additions ---
+
+# PKGBUILD review is ON by default (only disabled by SkipReview or --noconfirm).
+# SaveChanges commits the reviewed PKGBUILD to git so that on the NEXT update
+# paru shows only the DIFF, not the whole file. This is what makes routine
+# review sustainable - you read a few changed lines, not hundreds.
+SaveChanges
+
+# Review every AUR PKGBUILD up front, then run the repo + AUR upgrade as a
+# single combined transaction. Ensures review happens BEFORE anything builds.
+CombinedUpgrade
+
+# On -Syu, present the set of AUR packages to be upgraded so you can see /
+# deselect them before building.
+UpgradeMenu
+
+# Print Arch Linux news (which carries security advisories) before upgrading.
+NewsOnUpgrade
+
+# Remove build trees after a successful install - less stale/built code lying
+# around in the cache.
+CleanAfter
+
+# --- PKGBUILD repository ---
+# PKGBUILDs kept in the dotfiles repo for packages on no repo or AUR. paru
+# clones the repo's COMMITTED state into its cache and installs/upgrades them
+# like AUR packages (with review), masking any AUR package of the same name.
+# Url, not a bare Path: paru builds in a Path repo in place and CleanAfter then
+# runs git restore/clean there, discarding uncommitted work in this checkout.
+[dotfiles]
+Url = {{ .chezmoi.workingTree }}
+Path = pkgbuilds

@@ -1,0 +1,38 @@
+# Repackages upstream's prebuilt Arch package from the GitHub release.
+# Upstream publishes it per release but in no pacman repo and not on the AUR;
+# this PKGBUILD gives it an upgrade path through paru (see paru.conf).
+#
+# Update: bump pkgver, set sha256sums from the release's SHA256SUMS, then
+# `makepkg --printsrcinfo > .SRCINFO`.
+
+pkgname=selkies-bin
+_pkgname=selkies
+pkgver=2.2.1
+pkgrel=2
+pkgdesc='Low-latency HTML5 remote desktop streaming (WebSocket and WebRTC)'
+arch=('x86_64')
+url='https://github.com/selkies-project/selkies'
+license=('MPL-2.0')
+# /opt/selkies is a venv over the system interpreter (pyvenv.cfg pins
+# /usr/bin/python3.14): a Python minor bump breaks it until upstream rebuilds,
+# so block that upgrade instead of failing at runtime.
+depends=('python>=3.14' 'python<3.15'
+         'libpulse' 'libxcb' 'libxkbcommon' 'libx11' 'libxext' 'libxfixes'
+         'libva' 'libdrm' 'libice' 'libsm' 'mesa' 'wayland' 'glib2' 'pixman')
+provides=("${_pkgname}=${pkgver}")
+conflicts=("${_pkgname}")
+options=('!strip' '!debug')
+source=("${url}/releases/download/${pkgver}/${_pkgname}-${pkgver}-x86_64.pkg.tar.zst")
+noextract=("${_pkgname}-${pkgver}-x86_64.pkg.tar.zst")
+sha256sums=('07b1035e99c2857f4d22ebdd16d1934de43b8d2856fabd8a759e8badbacc8573')
+
+package() {
+  # bin/𝜋thon is a novelty python alias; makepkg drops it with a warning
+  # under a non-UTF-8 locale, so skip it to build the same everywhere.
+  bsdtar -xpf "${_pkgname}-${pkgver}-x86_64.pkg.tar.zst" -C "${pkgdir}" \
+    --exclude .PKGINFO --exclude .BUILDINFO --exclude .MTREE
+  find "${pkgdir}/opt/selkies/bin" -name '*thon' ! -name 'python*' -delete
+  # The cupsd chmod hook triggers on the upstream package name.
+  sed -i 's/^Target = selkies$/Target = selkies-bin/' \
+    "${pkgdir}/usr/share/libalpm/hooks/selkies-cupsd.hook"
+}

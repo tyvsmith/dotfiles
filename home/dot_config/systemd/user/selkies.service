@@ -1,0 +1,54 @@
+# Selkies: this Hyprland session in a browser at https://desktop.tysmith.app/.
+# homelab-gitops' infra Caddy (static-apps label) terminates the real cert and
+# proxies to https://ty-desktop.host.tysmith.app:6080 without verifying it, so
+# this side serves a self-signed cert. ufw admits 6080 from 192.168.0.0/16 only.
+# On demand (no [Install]): systemctl --user start selkies
+[Unit]
+Description=Selkies remote desktop (desktop.tysmith.app)
+After=graphical-session.target
+PartOf=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+# First start only: a login password (user %u) and the backend's self-signed
+# cert, all 0600 under ~/.config/selkies. auth.env is optional because the
+# line below creates it; systemd re-reads it before ExecStart.
+ExecStartPre=/bin/sh -ec 'd=%h/.config/selkies; install -d -m 700 "$d"; umask 077; \
+    [ -s "$d/auth.env" ] || printf "SELKIES_BASIC_AUTH_PASSWORD=%%s\\n" "$(head -c 18 /dev/urandom | base64 | tr +/ -_)" > "$d/auth.env"; \
+    [ -s "$d/tls.key" ] || openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 3650 \
+        -subj "/CN=ty-desktop.host.tysmith.app" -addext "subjectAltName=DNS:ty-desktop.host.tysmith.app" \
+        -keyout "$d/tls.key" -out "$d/tls.crt" 2>/dev/null'
+EnvironmentFile=-%h/.config/selkies/auth.env
+# Without a manual resolution Selkies seeds the primary display at 1024x768 and
+# resizes the captured host output to it when capture starts (and holds that
+# until the service stops), --enable-resize=false notwithstanding. Pin it to the
+# first monitor's preferred (native) mode so the host keeps its own mode.
+RuntimeDirectory=selkies
+ExecStartPre=/bin/sh -ec 'hyprctl monitors -j | jq -er ".[0].availableModes[0] | capture(\\"^(?<w>[0-9]+)x(?<h>[0-9]+)\\") | \\"SELKIES_MANUAL_WIDTH=\\(.w)\\nSELKIES_MANUAL_HEIGHT=\\(.h)\\"" > %t/selkies/display.env'
+EnvironmentFile=-%t/selkies/display.env
+Environment=SELKIES_BASIC_AUTH_USER=%u
+Environment=SELKIES_AUDIO_DEVICE_NAME=@DEFAULT_MONITOR@
+# Caddy rewrites Host to the backend, so name the public origin explicitly or
+# the stream WebSocket fails the same-origin check.
+Environment=SELKIES_ALLOWED_ORIGINS=https://desktop.tysmith.app
+# Capture with wlr-screencopy, not ext-image-copy-capture: Hyprland 0.56.2
+# segfaulted in the latter (hyprwm/Hyprland#16317) during a Selkies session.
+Environment=PIXELFLUX_HOST_CAPTURE=zwlr
+ExecStart=/usr/bin/selkies \
+    --public --port=6080 \
+    --enable-https=true \
+    --https-cert=%h/.config/selkies/tls.crt \
+    --https-key=%h/.config/selkies/tls.key \
+    --wayland=true --wayland-host-display=${WAYLAND_DISPLAY} \
+    --enable-resize=false \
+    --encoder=h265enc \
+    --file-manager-path="%h/Downloads/Remote Desktop"
+# Selkies sizes its capture through wlr-output-management, and Hyprland keeps
+# that per-output state after the client goes, overriding monitor rules: while
+# it stands, `hl.monitor{ disabled = true }` is silently ignored, which breaks
+# punktfunk's `topology: exclusive`. Only a config reload clears it.
+ExecStopPost=-hyprctl reload
+Restart=on-failure
+RestartSec=5
+UMask=0077
+Slice=session.slice

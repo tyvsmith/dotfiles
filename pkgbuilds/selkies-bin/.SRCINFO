@@ -1,0 +1,32 @@
+pkgbase = selkies-bin
+	pkgdesc = Low-latency HTML5 remote desktop streaming (WebSocket and WebRTC)
+	pkgver = 2.2.1
+	pkgrel = 2
+	url = https://github.com/selkies-project/selkies
+	arch = x86_64
+	license = MPL-2.0
+	depends = python>=3.14
+	depends = python<3.15
+	depends = libpulse
+	depends = libxcb
+	depends = libxkbcommon
+	depends = libx11
+	depends = libxext
+	depends = libxfixes
+	depends = libva
+	depends = libdrm
+	depends = libice
+	depends = libsm
+	depends = mesa
+	depends = wayland
+	depends = glib2
+	depends = pixman
+	provides = selkies=2.2.1
+	conflicts = selkies
+	noextract = selkies-2.2.1-x86_64.pkg.tar.zst
+	options = !strip
+	options = !debug
+	source = https://github.com/selkies-project/selkies/releases/download/2.2.1/selkies-2.2.1-x86_64.pkg.tar.zst
+	sha256sums = 07b1035e99c2857f4d22ebdd16d1934de43b8d2856fabd8a759e8badbacc8573
+
+pkgname = selkies-bin

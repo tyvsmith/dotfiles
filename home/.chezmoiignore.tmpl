@@ -55,9 +55,8 @@
 # Hyprland+omarchy ecosystem — skip on non-Hyprland systems
 .config/pipewire/
 .config/wireplumber/
-.config/remote-desktop/
 .local/bin/hypr-monitor-scale
-.config/systemd/user/remote-desktop-web.service
+.config/systemd/user/selkies.service
 .config/user-dirs.dirs
 .config/systemd/user/desktop-to-launcher.path
 .config/systemd/user/desktop-to-launcher.service
@@ -113,6 +112,7 @@
 {{ if not (get $p "pacman") }}
 # paru is Arch-only
 .local/share/bash-completion/completions/paru.bash
+.config/paru/
 {{ end }}
 
 {{ if not (has "gaming" $tags) }}

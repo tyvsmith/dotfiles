@@ -455,9 +455,8 @@ packages:
     os: linux
     de: hyprland-omarchy
     brew: false
-    pacman: false
+    pacman: selkies-bin  # pkgbuilds/selkies-bin, served by paru's [dotfiles] repo
     apt: false
-    appimage: selkies-project/selkies
 
   wayland-utils:
     tags: [hardware]
@@ -480,13 +479,6 @@ packages:
   adw-gtk-theme:
     tags: [ui]
     desc: "GTK3 port of the libadwaita theme"
-    os: linux
-    de: hyprland-omarchy
-
-  hyprmod:
-    tags: [experiment]
-    desc: "Hyprland modding utility"
-    pacman: hyprmod
     os: linux
     de: hyprland-omarchy
 
