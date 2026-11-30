@@ -181,7 +181,7 @@ smart_auto_submit = false
 
 
 [parakeet]
-model = "parakeet-tdt-0.6b-v3"
+model = "parakeet-ultra-Q8_0.gguf"
 #model = "parakeet-unified-en-0.6b" #uses for streaming
 on_demand_loading = true
 streaming = false
