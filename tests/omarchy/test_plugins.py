@@ -116,7 +116,7 @@ elif args[0] == 'add' and not headers.exists():
         result = self.run_script('run_onchange_50-configure-hyprpm.sh.tmpl')
         self.assertEqual(result.returncode, 0, result.stderr)
         calls = [json.loads(line) for line in self.calls.read_text().splitlines()]
-        self.assertTrue(any(c[0] == 'add' for c in calls))
+        self.assertEqual(calls[0], ['update'])
 
     def test_hyprpm_leaves_overview_provider_alone(self):
         self.tool('hyprpm', '''import json, os, sys
@@ -133,15 +133,18 @@ if args == ['list']:
         self.assertFalse(any(c[0] in ('add', 'remove', 'disable', 'enable') for c in calls))
 
     def test_native_state_write_failures_remain_retryable(self):
-        self.tool('hyprpm', '''import os, sys
+        self.tool('hyprpm', '''import json, os, sys
 args = sys.argv[1:]
-if args == ['list']:
-    print('Repository hyprland-plugins (by hyprwm):')
-    print('Plugin hyprfocus\\n enabled: false')
-if args[0] == os.environ['FAIL_STEP']:
+with open(os.environ['CALLS'], 'a') as f: f.write(json.dumps(args) + '\\n')
+if args[0] == os.environ.get('FAIL_STEP'):
     sys.exit('Failed to write plugin state')
 ''')
-        for step in ('update', 'enable'):
+        # Nothing is installed, so this run makes every write the script declares.
+        result = self.run_script('run_onchange_50-configure-hyprpm.sh.tmpl')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        steps = {json.loads(line)[0] for line in self.calls.read_text().splitlines()} - {'list'}
+        self.assertIn('update', steps)
+        for step in sorted(steps):
             with self.subTest(step=step):
                 result = self.run_script('run_onchange_50-configure-hyprpm.sh.tmpl', FAIL_STEP=step)
                 self.assertNotEqual(result.returncode, 0,
