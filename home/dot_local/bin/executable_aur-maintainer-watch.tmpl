@@ -58,7 +58,10 @@ json=$(curl -fsSL --max-time 20 "${RPC}?${q#&}") || {
     exit 0   # never block an upgrade just because the AUR is down
 }
 
-current=$(echo "$json" | jq -r '.results[] | [.Name, (.Maintainer // "(ORPHANED)")] | @tsv' | sort)
+current=$(jq -r '.results[] | [.Name, (.Maintainer // "(ORPHANED)")] | @tsv' <<< "$json" 2>/dev/null | sort) || {
+    echo "${Y}aur-maintainer-watch: unexpected AUR RPC response; skipping check.${N}" >&2
+    exit 0   # a maintenance page is no reason to block an upgrade either
+}
 
 # Warn about packages the AUR no longer knows (removed/renamed = also notable).
 returned=$(echo "$current" | cut -f1)
@@ -74,10 +77,24 @@ if [[ ! -f "$BASELINE" ]]; then
 fi
 
 declare -A OLD
-while IFS=$'\t' read -r n m; do OLD["$n"]="$m"; done < "$BASELINE"
+while IFS=$'\t' read -r n m; do
+    [[ -n $n ]] || continue
+    OLD["$n"]="$m"
+done < "$BASELINE"
+
+# Installed packages the AUR no longer lists keep their baseline row, so a name
+# that someone else registers again later reads as a maintainer change.
+kept=""
+for p in "${pkgs[@]}"; do
+    if [[ -n ${OLD[$p]:-} ]] && ! grep -qxF "$p" <<< "$returned"; then
+        kept+="$p"$'\t'"${OLD[$p]}"$'\n'
+    fi
+done
+save_baseline() { printf '%s' "${current:+$current$'\n'}$kept" | sort > "$BASELINE"; }
 
 changes=0
 while IFS=$'\t' read -r name maint; do
+    [[ -n $name ]] || continue
     prev="${OLD[$name]:-}"
     if [[ -z "$prev" ]]; then
         echo "${B}+ now tracking:${N} $name (maintainer: $maint)"
@@ -95,7 +112,7 @@ done <<< "$current"
 
 if [[ $changes -eq 0 ]]; then
     [[ $QUIET -eq 0 ]] && echo "${G}✓ No AUR maintainer changes${N} (${#pkgs[@]} packages)."
-    echo "$current" > "$BASELINE"   # silently absorb newly-tracked pkgs
+    save_baseline   # silently absorb newly-tracked pkgs
     exit 0
 fi
 
@@ -104,13 +121,13 @@ echo "${B}${changes} maintainer change(s) detected.${N} A change/orphaning can p
 echo "scrutinize the PKGBUILD diff for the package(s) above when paru shows it."
 
 if [[ $ACCEPT -eq 1 ]]; then
-    echo "$current" > "$BASELINE"; echo "${G}Baseline updated (--accept).${N}"; exit 0
+    save_baseline; echo "${G}Baseline updated (--accept).${N}"; exit 0
 fi
 
 if [[ -t 0 ]]; then
     read -rp "Accept as new baseline and continue? [y/N] " ans
     if [[ "${ans:-}" == [yY]* ]]; then
-        echo "$current" > "$BASELINE"; echo "${G}Baseline updated.${N}"
+        save_baseline; echo "${G}Baseline updated.${N}"
     else
         echo "${Y}Baseline NOT updated — you'll be alerted again next run.${N}"
     fi
