@@ -17,13 +17,7 @@ command -v hyprpm >/dev/null 2>&1 || { echo "hyprpm not installed, skipping"; ex
 # URL (right, from each repo's hyprpm state.toml). URLs are lowercase even when
 # the display name isn't (hyprpm quirk).
 declare -A HYPRPM_REPOS=(
-    # Off since 2026-11-29: hyprland-plugins had no pin for Hyprland 0.57.2, so
-    # hyprpm built main, where hyprbars and borders-plus-plus no longer compile,
-    # and one failed plugin stops hyprpm loading any. Its v0.57.0 tag
-    # (d2427d4d15b36df40468f5a58bbd67cdba19835d) builds cleanly against 0.57.2.
-    # To bring hyprfocus back, uncomment this and hyprfocus below, and pin it in
-    # HYPRPM_REVS if upstream still lacks a pin for the running Hyprland.
-    # ["hyprland-plugins"]="https://github.com/hyprwm/hyprland-plugins"
+    ["hyprland-plugins"]="https://github.com/hyprwm/hyprland-plugins"
     # Optional original provider; remove the fork through its installer before switching back.
     # ["hyprland-scroll-overview"]="https://github.com/yayuuu/hyprland-scroll-overview"
 )
@@ -35,8 +29,7 @@ declare -A HYPRPM_REVS=()
 
 # Plugins to enable — limited to the ones I actually run. Each must be exposed
 # by one of the repos above.
-HYPRPM_ENABLE=()
-# HYPRPM_ENABLE+=(hyprfocus) # Comes from hyprland-plugins; see HYPRPM_REPOS above.
+HYPRPM_ENABLE=(hyprfocus)
 # HYPRPM_ENABLE+=(scrolloverview) # Enable with the original provider above.
 
 # `hyprpm list` includes ANSI color codes — strip for clean grepping.
