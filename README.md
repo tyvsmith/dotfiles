@@ -37,7 +37,7 @@ This will:
 |------|---------------------|-------------|
 | `--profile <name>` | `DOTFILES_PROFILE` | Machine profile (see below); skips the interactive prompt |
 | `--branch <name>` | `DOTFILES_BRANCH` | Git branch for remote install (default `main`) |
-| `--age-key <key>` | `DOTFILES_AGE_KEY` | Age secret key, written to `~/.config/chezmoi/age-key-pq.txt` |
+| `--age-key <key>` | `DOTFILES_AGE_KEY` | Age secret key, written to `~/.config/chezmoi/age-key.txt` |
 
 ## Profiles
 
@@ -60,15 +60,15 @@ Some configs (SSH trusted hosts, git identity) are age-encrypted. Decryption is 
 
 **Requirements:**
 - 1Password CLI (`op`) signed in, OR
-- Age key at `~/.config/chezmoi/age-key-pq.txt`
+- Age key at `~/.config/chezmoi/age-key.txt`
 
-Personal machines use `op://dev-keys/dotfiles-age-key-pq/key`. The
-`macos-work` profile uses `op://dev-keys/dotfiles-age-key-work-pq/key`.
-Keep the original 1Password items and `age-key.txt` for older revisions.
+Existing machines keep their cached identity. Before updating, append the
+matching 1Password key on a new line in `~/.config/chezmoi/age-key.txt`. Use
+`dotfiles-age-key-pq` on personal machines and `dotfiles-age-key-work-pq` on
+work machines. Keeping the old identity in the same file preserves rollback.
 
-After updating an existing checkout, run `chezmoi init` to refresh the cached
-recipients, then `chezmoi apply` to provision the matching identity. Use an
-up-to-date chezmoi and age 1.3 or later for the shell helpers.
+After updating, run `chezmoi init` to refresh the recipients before editing
+encrypted files. The shell helpers require age 1.3 or later.
 
 ### Editing Encrypted Files
 

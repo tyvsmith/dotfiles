@@ -1,26 +1,46 @@
 {{- $p := index .profiles .profile -}}
 {{- if get $p "decrypt" -}}
 #!/usr/bin/env bash
-# Cache this profile's PQ identity before processing encrypted files.
+# Ensure the age decryption key is on disk BEFORE chezmoi processes any encrypted (.age) files.
+# Fetched from 1Password only when missing; once present it is reused (delete it to re-fetch).
+# This must be a run_before (chezmoi needs the key to decrypt) — restic secrets do NOT live here;
+# they are self-caching templates under dot_config/resticprofile/ (op-cached-secret partial).
+#   DOTFILES_AGE_KEY (or install.sh --age-key) overrides the profile-specific 1Password lookup.
+
 set -euo pipefail
-umask 077
 
-dest="${XDG_CONFIG_HOME:-$HOME/.config}/chezmoi/age-key-pq.txt"
-[[ -s "$dest" ]] && exit 0
-ref="op://dev-keys/dotfiles-age-key{{ if get $p "work" }}-work{{ end }}-pq/key"
+# shellcheck source=/dev/null
+source "${CHEZMOI_SOURCE_DIR:-$(chezmoi source-path)}/../scripts/lib/common.sh"
 
-mkdir -p "$(dirname "$dest")"
-tmp=$(mktemp "$dest.XXXXXX")
-trap 'rm -f "$tmp"' EXIT
-if [[ -n "${DOTFILES_AGE_KEY:-}" ]]; then
-    printf '%s\n' "$DOTFILES_AGE_KEY" > "$tmp"
-elif ! op read "$ref" > "$tmp"; then
-    echo "Could not read $ref. Set DOTFILES_AGE_KEY or provision $dest (0600)." >&2
-    exit 1
-fi
-if ! grep -q '^AGE-SECRET-KEY-PQ-1' "$tmp"; then
-    echo "Expected a hybrid age identity for $dest." >&2
-    exit 1
-fi
-mv "$tmp" "$dest"
+# ensure_secret <dest> <label> <op_ref> [env_var]
+# Ensures <dest> exists (0600). Order: keep existing file -> $env_var (if set) -> 1Password -> fail.
+ensure_secret() {
+    local dest="$1" label="$2" op_ref="$3" env_var="${4:-}"
+
+    mkdir -p "$(dirname "$dest")"
+    [[ -s "$dest" ]] && return 0
+
+    if [[ -n "$env_var" && -n "${!env_var:-}" ]]; then
+        printf '%s\n' "${!env_var}" > "$dest"
+        chmod 600 "$dest"
+        log "$label written from \$$env_var"
+        return 0
+    fi
+
+    if command -v op &>/dev/null && op account list &>/dev/null; then
+        log "Fetching $label from 1Password..."
+        if op read --no-newline "$op_ref" > "$dest" 2>/dev/null && [[ -s "$dest" ]]; then
+            chmod 600 "$dest"
+            return 0
+        fi
+        rm -f "$dest"
+    fi
+
+    fail "$label missing at $dest and could not be fetched.
+    Sign in to 1Password (op signin) and re-run 'chezmoi apply',
+    or place it manually at $dest (chmod 600). Source: $op_ref"
+}
+
+ensure_secret "${XDG_CONFIG_HOME:-$HOME/.config}/chezmoi/age-key.txt" "age key" \
+    "op://dev-keys/dotfiles-age-key{{ if get $p "work" }}-work{{ end }}-pq/key" "DOTFILES_AGE_KEY"
 {{ end -}}

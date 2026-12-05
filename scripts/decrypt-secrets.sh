@@ -3,10 +3,9 @@
 # Usage: ./scripts/decrypt-secrets.sh
 
 set -euo pipefail
-umask 077
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-AGE_KEY_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/chezmoi/age-key-pq.txt"
+AGE_KEY_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/chezmoi/age-key.txt"
 AGE_KEY="${AGE_KEY:-}"
 
 # Get age key: env var > local file > 1Password
@@ -43,11 +42,7 @@ find "$REPO_ROOT/home" -name "encrypted_*.age" -type f | while read -r encrypted
     echo "Decrypting: $encrypted_file"
     echo "        -> $plaintext_file"
 
-    tmp=$(mktemp "$plaintext_file.XXXXXX")
-    trap 'rm -f "$tmp"' EXIT
-    printf '%s\n' "$AGE_KEY" | age -d -i - "$encrypted_file" > "$tmp"
-    mv "$tmp" "$plaintext_file"
-    trap - EXIT
+    echo "$AGE_KEY" | age -d -i - "$encrypted_file" > "$plaintext_file"
 done
 
 echo "Done. Edit decrypted_* files, then run scripts/encrypt-secrets.sh"
