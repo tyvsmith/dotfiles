@@ -16,7 +16,10 @@ elif [[ -s "$AGE_KEY_FILE" ]]; then
     AGE_KEY=$(cat "$AGE_KEY_FILE")
 elif command -v op &>/dev/null && op account list &>/dev/null; then
     echo "Fetching age key from 1Password..."
-    AGE_KEY=$(op read "op://dev-keys/dotfiles-age-key/key")
+    profile=${DOTFILES_PROFILE:-$(chezmoi execute-template '{{ .profile }}' 2>/dev/null || true)}
+    item=dotfiles-age-key-pq
+    [[ "$profile" != macos-work ]] || item=dotfiles-age-key-work-pq
+    AGE_KEY=$(op read "op://dev-keys/$item/key")
 else
     echo "Error: No age key found. Options:"
     echo "  1. Set AGE_KEY environment variable"

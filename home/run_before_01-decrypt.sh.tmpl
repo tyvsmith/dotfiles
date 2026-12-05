@@ -5,7 +5,7 @@
 # Fetched from 1Password only when missing; once present it is reused (delete it to re-fetch).
 # This must be a run_before (chezmoi needs the key to decrypt) — restic secrets do NOT live here;
 # they are self-caching templates under dot_config/resticprofile/ (op-cached-secret partial).
-#   age key <- op://dev-keys/dotfiles-age-key/key  (or $DOTFILES_AGE_KEY, e.g. install.sh --age-key)
+#   DOTFILES_AGE_KEY (or install.sh --age-key) overrides the profile-specific 1Password lookup.
 
 set -euo pipefail
 
@@ -42,5 +42,5 @@ ensure_secret() {
 }
 
 ensure_secret "${XDG_CONFIG_HOME:-$HOME/.config}/chezmoi/age-key.txt" "age key" \
-    "op://dev-keys/dotfiles-age-key/key" "DOTFILES_AGE_KEY"
+    "op://dev-keys/dotfiles-age-key{{ if get $p "work" }}-work{{ end }}-pq/key" "DOTFILES_AGE_KEY"
 {{ end -}}
