@@ -113,6 +113,9 @@
 # paru is Arch-only
 .local/share/bash-completion/completions/paru.bash
 .config/paru/
+# topgrade's pre-command is the AUR maintainer check
+.config/topgrade.toml
+.local/bin/aur-maintainer-watch
 {{ end }}
 
 {{ if not (has "gaming" $tags) }}
