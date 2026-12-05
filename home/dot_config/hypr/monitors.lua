@@ -33,8 +33,8 @@
 -- 10-bit color.
 -- hl.monitor({ output = "DP-2", mode = "preferred", position = "auto", scale = 1, bitdepth = 10 })
 
--- Variable refresh rate (0 = off, 1 = always, 2 = fullscreen only).
--- hl.config({ misc = { vrr = 0 } })
+-- Variable refresh rate (0 = off, 1 = always, 2 = fullscreen only, 3 = fullscreen games/video).
+-- hl.config({ misc = { vrr = 2 } })
 
 -- Kept from your earlier monitors.lua.
 --
@@ -53,9 +53,3 @@ require("hypr.launch_policy").register_monitor({
   cm = "srgb", sdrbrightness = 1.35, sdrsaturation = 1.0,
 })
 hl.config({ render = { cm_auto_hdr = 0 } })
-
--- NVIDIA VA-API. Not redundant with default/hypr/nvidia.lua: that module gates
--- on o.shell_succeeds(), and os.execute returns ECHILD inside Hyprland's Lua, so
--- it never fires (verified 2026-08-14: LIBVA_DRIVER_NAME absent from a spawned
--- process's environ).
-hl.env("LIBVA_DRIVER_NAME", "nvidia")
