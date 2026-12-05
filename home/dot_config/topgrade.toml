@@ -88,13 +88,30 @@
 
 # Run specific steps - same options as the command line flag
 # only = ["system", "emacs"]
+#
+# An allowlist of what nothing else updates. Omarchy's update owns system, AUR
+# and mise packages, and the self-updaters of packaged or mise-managed tools
+# (gcloud, agy, cursor-agent, claude, pi, uv) fail or install a second copy.
+# Left out on purpose: chezmoi (rebases the checked-out dotfiles branch),
+# config_update (interactive pacdiff), containers (pulls images that were only
+# ever built here) and lensfun (minutes per run). A step Topgrade adds in a
+# later release stays off until it is listed; `topgrade --dry-run` shows the
+# result.
+only = [
+    "flatpak", "protonplus", "gearlever", "hyprpm",
+    "rustup", "cargo", "pipx",
+    "shell", "tmux", "vim", "yazi", "vscode",
+    "github_cli_extensions", "github_cli_skills", "claude_code_plugins", "opencode",
+    "tldr", "custom_commands",
+]
 
 # Whether to self update
 #
 # this will be ignored if the binary is built without self update support
 #
 # available also via setting the environment variable TOPGRADE_NO_SELF_UPGRADE)
-# no_self_update = true
+# topgrade-bin is a package; its own updater would replace /usr/bin/topgrade.
+no_self_update = true
 
 # Extra tracing filter directives
 # These are prepended to the `--log-filter` argument
