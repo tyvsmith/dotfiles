@@ -56,7 +56,8 @@ encryption = "age"
     profile = "{{ $profile }}"
 {{ if $wantsDecrypt }}
 [age]
-    identity = "~/.config/chezmoi/age-key.txt"
+    useBuiltin = true
+    identity = {{ joinPath (env "XDG_CONFIG_HOME" | default (joinPath .chezmoi.homeDir ".config")) "chezmoi/age-key-pq.txt" | quote }}
     recipients = [
         "{{ include ".age-public-key" | trim }}",
         "{{ include ".age-public-key-work" | trim }}",

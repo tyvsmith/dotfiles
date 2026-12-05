@@ -3,9 +3,10 @@
 # Usage: ./scripts/decrypt-secrets.sh
 
 set -euo pipefail
+umask 077
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-AGE_KEY_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/chezmoi/age-key.txt"
+AGE_KEY_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/chezmoi/age-key-pq.txt"
 AGE_KEY="${AGE_KEY:-}"
 
 # Get age key: env var > local file > 1Password
@@ -16,7 +17,10 @@ elif [[ -s "$AGE_KEY_FILE" ]]; then
     AGE_KEY=$(cat "$AGE_KEY_FILE")
 elif command -v op &>/dev/null && op account list &>/dev/null; then
     echo "Fetching age key from 1Password..."
-    AGE_KEY=$(op read "op://dev-keys/dotfiles-age-key/key")
+    profile=${DOTFILES_PROFILE:-$(chezmoi execute-template '{{ .profile }}' 2>/dev/null || true)}
+    item=dotfiles-age-key-pq
+    [[ "$profile" != macos-work ]] || item=dotfiles-age-key-work-pq
+    AGE_KEY=$(op read "op://dev-keys/$item/key")
 else
     echo "Error: No age key found. Options:"
     echo "  1. Set AGE_KEY environment variable"
@@ -39,7 +43,11 @@ find "$REPO_ROOT/home" -name "encrypted_*.age" -type f | while read -r encrypted
     echo "Decrypting: $encrypted_file"
     echo "        -> $plaintext_file"
 
-    echo "$AGE_KEY" | age -d -i - "$encrypted_file" > "$plaintext_file"
+    tmp=$(mktemp "$plaintext_file.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    printf '%s\n' "$AGE_KEY" | age -d -i - "$encrypted_file" > "$tmp"
+    mv "$tmp" "$plaintext_file"
+    trap - EXIT
 done
 
 echo "Done. Edit decrypted_* files, then run scripts/encrypt-secrets.sh"

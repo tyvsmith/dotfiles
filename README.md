@@ -17,7 +17,7 @@ curl ... | bash -s -- --profile macos-work
 curl ... | bash -s -- --branch feature-branch
 
 # Seed the age key so encrypted configs decrypt on first apply
-curl ... | DOTFILES_AGE_KEY="$(op read op://dev-keys/dotfiles-age-key/key)" bash
+curl ... | DOTFILES_AGE_KEY="$(op read op://dev-keys/dotfiles-age-key-pq/key)" bash
 # or: --age-key "$(op read ...)"; the env form keeps the key out of process arguments
 ```
 
@@ -37,7 +37,7 @@ This will:
 |------|---------------------|-------------|
 | `--profile <name>` | `DOTFILES_PROFILE` | Machine profile (see below); skips the interactive prompt |
 | `--branch <name>` | `DOTFILES_BRANCH` | Git branch for remote install (default `main`) |
-| `--age-key <key>` | `DOTFILES_AGE_KEY` | Age secret key, written to `~/.config/chezmoi/age-key.txt` |
+| `--age-key <key>` | `DOTFILES_AGE_KEY` | Age secret key, written to `~/.config/chezmoi/age-key-pq.txt` |
 
 ## Profiles
 
@@ -60,7 +60,15 @@ Some configs (SSH trusted hosts, git identity) are age-encrypted. Decryption is 
 
 **Requirements:**
 - 1Password CLI (`op`) signed in, OR
-- Age key at `~/.config/chezmoi/age-key.txt`
+- Age key at `~/.config/chezmoi/age-key-pq.txt`
+
+Personal machines use `op://dev-keys/dotfiles-age-key-pq/key`. The
+`macos-work` profile uses `op://dev-keys/dotfiles-age-key-work-pq/key`.
+Keep the original 1Password items and `age-key.txt` for older revisions.
+
+After updating an existing checkout, run `chezmoi init` to refresh the cached
+recipients, then `chezmoi apply` to provision the matching identity. Use an
+up-to-date chezmoi and age 1.3 or later for the shell helpers.
 
 ### Editing Encrypted Files
 

@@ -18,7 +18,14 @@ jobs:
       - name: Install test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y age jq lua5.4
+          sudo apt-get install -y jq lua5.4
+      - name: Install age with hybrid recipient support
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          echo '63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  age-v1.4.0-linux-amd64.tar.gz' | sha256sum -c -
+          tar xzf age-v1.4.0-linux-amd64.tar.gz
+          echo "$RUNNER_TEMP/age" >> "$GITHUB_PATH"
       - name: Install latest chezmoi using the bootstrap installer
         run: |
           sh -c "$(curl -fsLS get.chezmoi.io/lb)" -- -b "$HOME/.local/bin"

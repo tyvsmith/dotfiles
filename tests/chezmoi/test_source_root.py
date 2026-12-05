@@ -60,12 +60,21 @@ class SourceRootTest(unittest.TestCase):
         self.assertEqual(self.chezmoi('execute-template', template), expected)
         self.assertEqual(self.chezmoi('source-path').strip(), str(self.source / 'home'))
 
+    def test_tracked_secrets_use_two_hybrid_recipients(self):
+        for path in (REPO / 'home').rglob('encrypted_*.age'):
+            with self.subTest(path=path):
+                header = subprocess.check_output(['age-inspect', '--json', path])
+                self.assertEqual(json.loads(header)['stanza_types'], ['mlkem768x25519'] * 2)
+
     def test_secret_helpers_only_process_home(self):
-        key = subprocess.run(['age-keygen'], capture_output=True, text=True, check=True).stdout
-        recipient = subprocess.run(['age-keygen', '-y'], input=key, capture_output=True,
-                                   text=True, check=True).stdout
+        keys = []
         for name in ('.age-public-key', '.age-public-key-work'):
+            key = subprocess.run(['age-keygen', '-pq'], capture_output=True, text=True,
+                                 check=True).stdout
+            recipient = subprocess.run(['age-keygen', '-y'], input=key, capture_output=True,
+                                       text=True, check=True).stdout
             (self.source / 'home' / name).write_text(recipient)
+            keys.append(key)
         plaintext = self.source / 'home/decrypted_probe'
         plaintext.write_text('round-trip fixture\n')
         nested = self.source / '.claude/worktrees/probe'
@@ -76,10 +85,11 @@ class SourceRootTest(unittest.TestCase):
                        capture_output=True, check=True)
         self.assertTrue((self.source / 'home/encrypted_probe.age').exists())
         self.assertFalse((nested / 'encrypted_probe.age').exists())
-        plaintext.unlink()
-        subprocess.run(['bash', str(self.source / 'scripts/decrypt-secrets.sh')],
-                       capture_output=True, check=True, env=os.environ | {'AGE_KEY': key})
-        self.assertEqual(plaintext.read_text(), 'round-trip fixture\n')
+        for key in keys:
+            plaintext.unlink()
+            subprocess.run(['bash', str(self.source / 'scripts/decrypt-secrets.sh')],
+                           capture_output=True, check=True, env=os.environ | {'AGE_KEY': key})
+            self.assertEqual(plaintext.read_text(), 'round-trip fixture\n')
         self.assertFalse((nested / 'decrypted_invalid').exists())
 
     def test_all_profiles_render_and_scripts_find_libraries(self):

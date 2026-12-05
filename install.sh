@@ -9,7 +9,7 @@
 # Options:
 #   --profile <name>      Machine profile (skips interactive prompt)
 #   --branch <branch>     Git branch (default: main)
-#   --age-key <key>       Age secret key content (written to ~/.config/chezmoi/age-key.txt)
+#   --age-key <key>       Age secret key content (written to ~/.config/chezmoi/age-key-pq.txt)
 #   --help, -h            Show this help
 
 set -e
