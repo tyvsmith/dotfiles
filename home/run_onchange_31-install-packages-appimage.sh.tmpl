@@ -34,36 +34,6 @@ if [[ ${#APPIMAGE_CANDIDATES[@]} -eq 0 ]]; then
     exit 0
 fi
 
-# Shelly must use the same directory for installation and later updates.
-if command -v shelly >/dev/null 2>&1; then
-    shelly_dir=$(shelly config get AppImageInstallPath)
-    if [[ -n "$shelly_dir" ]]; then
-        APPIMAGE_DIR=$shelly_dir
-    else
-        shelly config set AppImageInstallPath "$APPIMAGE_DIR"
-    fi
-    mkdir -p "$APPIMAGE_DIR"
-fi
-
-link_appimage() {
-    local path link
-    path="$(realpath -m "$APPIMAGE_DIR")/${1}.AppImage"
-    link="$(realpath -m "$HOME/.local/bin")/${1}.AppImage"
-    mkdir -p "$HOME/.local/bin"
-    if [[ "$path" != "$link" ]]; then
-        ln -sfn "$path" "$link"
-    fi
-}
-
-register_shelly() {
-    local key=$1 repo=$2 path=$3
-    if [[ ! -f "$APPIMAGE_DIR/${key}.AppImage" ]] || ! shelly list appimage --json | jq -e --arg name "$key" \
-        'any(.[]; .Name == $name)' >/dev/null; then
-        shelly install appimage "$path" --no-confirm || return 1
-    fi
-    shelly sync appimage "$key" "$repo" GitHub --no-confirm
-}
-
 # =============================================================================
 # install_appimage: Download an AppImage and integrate its .desktop + icon
 #
@@ -106,12 +76,6 @@ install_appimage() {
         return 1
     fi
     chmod +x "$download_dir/${key}.AppImage"
-    if command -v shelly >/dev/null 2>&1; then
-        local status=0
-        register_shelly "$key" "$repo" "$download_dir/${key}.AppImage" || status=$?
-        rm -rf "$download_dir"
-        return "$status"
-    fi
     mv "$download_dir/${key}.AppImage" "$appimage_path"
     rmdir "$download_dir"
 
@@ -178,17 +142,11 @@ for key in "${!APPIMAGE_CANDIDATES[@]}"; do
 
     if [[ -f "$APPIMAGE_DIR/${key}.AppImage" ]]; then
         log "  Already installed: $key"
-        if command -v shelly >/dev/null 2>&1 && ! register_shelly "$key" "$repo" "$APPIMAGE_DIR/${key}.AppImage"; then
-            FAILED=$((FAILED + 1))
-        else
-            link_appimage "$key"
-            SKIPPED=$((SKIPPED + 1))
-        fi
+        SKIPPED=$((SKIPPED + 1))
         continue
     fi
 
     if install_appimage "$key" "$repo"; then
-        link_appimage "$key"
         log "  Installed: $key"
         INSTALLED=$((INSTALLED + 1))
     else
