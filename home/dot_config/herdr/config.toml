@@ -102,3 +102,6 @@ delivery = "system"
 
 [ui.sound]
 enabled = true
+
+[update]
+version_check = false

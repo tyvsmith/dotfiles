@@ -23,27 +23,23 @@ for _, plugin in ipairs(hl.get_loaded_plugins()) do
   if plugin.name == "hyprfocus" then
     hl.animation({ leaf = "hyprfocusIn", enabled = true, speed = 1.7, bezier = "md3_accel" })
     hl.animation({ leaf = "hyprfocusOut", enabled = true, speed = 1.7, bezier = "md3_accel" })
+    -- Plugin settings, set only when hyprfocus is loaded: unknown keys raise
+    -- config errors otherwise. `plugin` is missing from the lua-ls stubs, so
+    -- that warning is spurious (verified with hyprctl getoption).
+    hl.config({
+      plugin = {
+        hyprfocus = {
+          keyboard_focus_animation = "slide",
+          mouse_focus_animation = "slide",
+          slide_height = 10, -- default 20
+        },
+      },
+    })
   end
 end
-
--- hyprpm plugin settings. `plugin` is missing from the lua-ls stubs, so the
--- warning is spurious; it works (verified with hyprctl getoption).
-hl.config({
-  plugin = {
-    hyprfocus = {
-      keyboard_focus_animation = "slide",
-      mouse_focus_animation = "slide",
-      slide_height = 10, -- default 20
-    },
-  },
-})
 
 -- Opt another application in to Omarchy's standard transparency.
 -- Find its class with: hyprctl clients
 -- o.transparent_window("my-app")
 -- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.
 
--- Kirigami apps (KDE Connect, easyeffects, ...) otherwise pick
--- qqc2-desktop-style, which reads kdeglobals and falls back to Breeze Light.
--- Fusion takes its palette from Omarchy's QT_QPA_PLATFORMTHEME=gtk3.
-hl.env("QT_QUICK_CONTROLS_STYLE", "Fusion")

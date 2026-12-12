@@ -75,7 +75,6 @@ o.bind("SUPER + SHIFT + G", "Steam", { launch = "steam", focus = "^steam$" })
 o.bind("SUPER + SHIFT + ALT + G", "Github", { webapp = "https://github.com", focus = true })
 o.bind("SUPER + SHIFT + E", "Fastmail",
   { launch = "flatpak run com.fastmail.Fastmail", focus = "^com\\.fastmail\\.Fastmail$" })
-o.bind("SUPER + SHIFT + P", "Shelly", { launch = "shelly-ui", focus = "^com\\.shellyorg\\.shelly$" })
 
 -- Dictation toggle (F16 = evdev keycode 186 -> xkb keycode 194)
 o.bind("code:194", "Toggle dictation", "voxtype-smart-toggle")
@@ -103,7 +102,10 @@ o.rebind("SUPER + ALT + SLASH", "Monitor scaling down", "hypr-monitor-scale down
 -- Dock and overview
 
 -- o.bind("SUPER + D", "Toggle Dock", "hypr-dock")
-o.bind("SUPER + E", "Overview", hl.plugin.scrolloverview.overview("toggle"))
+-- Guarded: the plugin is unloaded until relogin after a Hyprland upgrade.
+if hl.plugin.scrolloverview then
+  o.bind("SUPER + E", "Overview", hl.plugin.scrolloverview.overview("toggle"))
+end
 
 -- Scrolling layout (Hyprland 0.55+ first-class bindings)
 
