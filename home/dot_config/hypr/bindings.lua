@@ -102,7 +102,10 @@ o.rebind("SUPER + ALT + SLASH", "Monitor scaling down", "hypr-monitor-scale down
 -- Dock and overview
 
 -- o.bind("SUPER + D", "Toggle Dock", "hypr-dock")
-o.bind("SUPER + E", "Overview", hl.plugin.scrolloverview.overview("toggle"))
+-- Guarded: the plugin is unloaded until relogin after a Hyprland upgrade.
+if hl.plugin.scrolloverview then
+  o.bind("SUPER + E", "Overview", hl.plugin.scrolloverview.overview("toggle"))
+end
 
 -- Scrolling layout (Hyprland 0.55+ first-class bindings)
 
