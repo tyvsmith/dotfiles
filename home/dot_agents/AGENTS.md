@@ -74,6 +74,8 @@ up while searching, and ones you mention in passing.
 - When I correct you, re-read what I asked before continuing.
 - Prefer the simplest correct solution and the narrowest change that delivers it. Skip abstractions, options and layers for hypothetical needs.
 - Prefer Bash for small scripts and glue. Check native flags, configuration and existing helpers first. Favor simple, readable code over verbose scaffolding or clever one-liners. Switch to Python before parsing, state or error handling makes shell hard to maintain. Extend existing tools in their own language.
+- In Bash, group related steps into named functions so the main flow reads in order. Add a short comment only when the name and body leave the purpose unclear.
+- In any language, if neither the filename nor a quick read explains the purpose, add a header comment or module docstring. Explain why the file exists, what it does and only the non-obvious mechanics that matter. Prefer a short fragment. Two sentences maximum.
 - Consult current docs before implementing against an SDK or API rather than recalling.
 
 ## Sudo

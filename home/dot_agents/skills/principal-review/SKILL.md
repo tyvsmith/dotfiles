@@ -28,7 +28,9 @@ Pass the original request, explicit constraints and decisions, repository path, 
 >
 > ### Review the proposed change
 >
-> Read repository guidance and neighboring implementations. Which existing helpers or native options simplify the solution? Identify code, layers or configuration we can remove while preserving behavior.
+> Read repository guidance and neighboring implementations. Which existing helpers or native options simplify the solution? Trace the main flow. Do folders, files, functions and methods group related responsibilities and make execution order easy to follow?
+>
+> Be ruthless about verbosity in code, comments and your review. Point to specific layers, repetition and explanations to cut. Preserve clarity, behavior and safeguards.
 >
 > Check correctness, failure and recovery paths, tests, performance and maintenance costs. Consider likely changes grounded in actual requirements. Challenge speculative flexibility as well as shortcuts that lose safeguards.
 >
