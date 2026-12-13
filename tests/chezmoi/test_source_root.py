@@ -10,15 +10,16 @@ import unittest
 
 REPO = Path(__file__).resolve().parents[2]
 PROFILES = ('arch-desktop', 'debian-server', 'devpod', 'devpod-slim', 'macos-work', 'silverblue')
-PRINCIPAL_REVIEW = '.agents/skills/principal-review/SKILL.md'
 INSTRUCTION_LINKS = {
-    '.gemini/config/AGENTS.md': '../../.agents/AGENTS.md',
-    '.gemini/config/skills/principal-review/SKILL.md': '../../../../' + PRINCIPAL_REVIEW,
-    '.claude/skills/principal-review/SKILL.md': '../../../' + PRINCIPAL_REVIEW,
-    '.codex/AGENTS.md': '../.agents/AGENTS.md',
-    '.codex/PROSE.md': '../.agents/PROSE.md',
-    '.claude/PROSE.md': '../.agents/PROSE.md',
+    '.codex/AGENTS.md': '.agents/AGENTS.md',
+    '.codex/PROSE.md': '.agents/PROSE.md',
+    '.claude/PROSE.md': '.agents/PROSE.md',
+    '.gemini/config/AGENTS.md': '.agents/AGENTS.md',
 }
+for skill in ('principal-review', 'test-skeptic'):
+    for client in ('.claude', '.gemini/config'):
+        INSTRUCTION_LINKS[f'{client}/skills/{skill}/SKILL.md'] = f'.agents/skills/{skill}/SKILL.md'
+INSTRUCTION_FILES = {'.claude/CLAUDE.md', *INSTRUCTION_LINKS.values()}
 
 
 class SourceRootTest(unittest.TestCase):
@@ -108,7 +109,7 @@ class SourceRootTest(unittest.TestCase):
                 targets = json.loads(self.chezmoi('dump', '--exclude', 'externals',
                                                 '--format', 'json', overrides=overrides))
                 self.assertIn('.config/fish/config.fish', targets)
-                for name in ('.agents/AGENTS.md', '.agents/PROSE.md', '.claude/CLAUDE.md', PRINCIPAL_REVIEW):
+                for name in INSTRUCTION_FILES:
                     self.assertEqual(targets[name]['type'], 'file')
                 self.assertIn('~/.agents/PROSE.md', targets['.agents/AGENTS.md']['contents'])
                 wrapper = targets['.claude/CLAUDE.md']['contents']
@@ -116,7 +117,7 @@ class SourceRootTest(unittest.TestCase):
                 self.assertIn('~/.claude/projects/*/*.jsonl', wrapper)
                 for name, target in INSTRUCTION_LINKS.items():
                     self.assertEqual(targets[name]['type'], 'symlink')
-                    self.assertEqual(targets[name]['linkname'], target)
+                    self.assertEqual(targets[name]['linkname'], os.path.relpath(target, Path(name).parent))
                 if profile == 'arch-desktop':
                     entry = targets['.config/scopebuddy/gamemode.conf']
                     self.assertEqual(entry['type'], 'symlink')
@@ -151,8 +152,7 @@ class SourceRootTest(unittest.TestCase):
 
     def test_instruction_migration(self):
         self.chezmoi('init')
-        names = ('.agents/AGENTS.md', '.agents/PROSE.md', '.claude/CLAUDE.md',
-                 PRINCIPAL_REVIEW, *INSTRUCTION_LINKS)
+        names = (*sorted(INSTRUCTION_FILES), *INSTRUCTION_LINKS)
         paths = [str(self.dest / name) for name in names]
         for existing in (False, True):
             with self.subTest(existing=existing):
@@ -171,8 +171,7 @@ class SourceRootTest(unittest.TestCase):
                 for name, target in INSTRUCTION_LINKS.items():
                     path = self.dest / name
                     self.assertTrue(path.is_symlink())
-                    self.assertEqual(os.readlink(path), target)
-                    self.assertEqual(path.read_text(), (path.parent / target).read_text())
+                    self.assertTrue(path.samefile(self.dest / target), name)
                 for directory in ('.claude', '.codex', '.gemini/config'):
                     self.assertEqual((self.dest / directory / 'unmanaged').read_text(),
                                      'preserve me\n')

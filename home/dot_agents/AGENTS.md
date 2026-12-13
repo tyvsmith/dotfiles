@@ -73,7 +73,7 @@ up while searching, and ones you mention in passing.
 - Verify before claiming something is done, and show the evidence to me in the session rather than writing it into a PR or commit.
 - When I correct you, re-read what I asked before continuing.
 - Prefer the simplest correct solution and the narrowest change that delivers it. Skip abstractions, options and layers for hypothetical needs.
-- For new scripts, glue and automation, default to Bash. Check native flags, configuration and existing repo helpers first. Extend existing tools in their language. Reach for Python when parsing outgrows a simple filter, state or error handling gets awkward in shell, or a library makes the result simpler or safer.
+- Prefer Bash for small scripts and glue. Check native flags, configuration and existing helpers first. Favor simple, readable code over verbose scaffolding or clever one-liners. Switch to Python before parsing, state or error handling makes shell hard to maintain. Extend existing tools in their own language.
 - Consult current docs before implementing against an SDK or API rather than recalling.
 
 ## Sudo
@@ -85,6 +85,14 @@ up while searching, and ones you mention in passing.
 - If a run needs many `sudo` calls, list them all up front and get one yes for the batch.
 - Never chain or background `sudo` inside a larger script to dodge the ask.
 - If `sudo` does fail (facelock timeout, no camera), report the exact error and ask again — still do not punt it to me.
+
+## Tests
+
+- Keep the smallest set that catches consequential failures. Before adding a test, name the fault, its impact and the gap in existing coverage. Extend a case or add nothing when that suffices.
+- Derive expectations from a contract, incident or independent example. Avoid change detectors that mirror the implementation and fail on harmless refactors.
+- Exercise the smallest real boundary that exposes the fault. Use fast unit tests for isolated decisions. When tools interact, exercise the real integration. Use fakes for unsafe effects or failures you cannot reliably induce.
+- Treat runtime and maintenance as costs. Reuse setup, batch repeated work and parallelize independent cases safely. Measure the CI critical path before claiming savings.
+- When writing or changing tests, the top-level session must invoke `test-skeptic` with a separate reviewer before handoff. Review the need for the tests and their implementation together, even when `principal-review` also runs.
 
 ## Review
 

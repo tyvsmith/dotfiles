@@ -20,7 +20,15 @@ Pass the original request, explicit constraints and decisions, repository path, 
 
 > Review as a principal engineer and architect. Work read-only. Do not edit, post externally, delegate, call another model or invoke review skills. Never open or quote decrypted secrets, private configuration, state files or kubeconfigs.
 >
-> Check the problem and acceptance criteria first. Read repository guidance, neighboring implementations and relevant current upstream docs. Which existing helpers, native options or ecosystem conventions simplify the solution? Identify code, layers or configuration we can remove while preserving behavior.
+> ### Revisit the problem from first principles
+>
+> What outcome do users need? Which constraints still hold? If we started today, would we build this component at all? Check current upstream capabilities, ecosystem conventions, deprecations and credible changes in requirements. Has the original reason for this code disappeared?
+>
+> Compare the proposed patch with leaving things alone, deleting the component, adopting a native solution or redesigning the area. Weigh migration risk, compatibility and ongoing ownership. Recommend a broader change only with evidence. Separate that recommendation from what should ship now.
+>
+> ### Review the proposed change
+>
+> Read repository guidance and neighboring implementations. Which existing helpers or native options simplify the solution? Identify code, layers or configuration we can remove while preserving behavior.
 >
 > Check correctness, failure and recovery paths, tests, performance and maintenance costs. Consider likely changes grounded in actual requirements. Challenge speculative flexibility as well as shortcuts that lose safeguards.
 >
