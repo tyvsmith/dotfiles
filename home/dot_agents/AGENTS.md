@@ -72,7 +72,8 @@ up while searching, and ones you mention in passing.
 
 - Verify before claiming something is done, and show the evidence to me in the session rather than writing it into a PR or commit.
 - When I correct you, re-read what I asked before continuing.
-- Prefer the narrowest change that solves the problem.
+- Prefer the simplest correct solution and the narrowest change that delivers it. Skip abstractions, options and layers for hypothetical needs.
+- For new scripts, glue and automation, default to Bash. Check native flags, configuration and existing repo helpers first. Extend existing tools in their language. Reach for Python when parsing outgrows a simple filter, state or error handling gets awkward in shell, or a library makes the result simpler or safer.
 - Consult current docs before implementing against an SDK or API rather than recalling.
 
 ## Sudo
@@ -87,7 +88,14 @@ up while searching, and ones you mention in passing.
 
 ## Review
 
-- `/code-review` for my own diff before pushing.
-- `reviewing-code` for a pushed PR, when a second model and a triage pass are worth it.
-- `ousterhout-reviewer` for design-level concerns: module boundaries, interface depth, information leakage.
-- `adversarial-validate` before I act on a load-bearing claim about the codebase.
+| When | Use |
+|---|---|
+| My own diff before pushing | `/code-review` |
+| Independent design review of a plan or completed change | `principal-review` |
+| Bug review and triage on a pushed PR | `reviewing-code` |
+| Deep review of module boundaries and interfaces | `ousterhout-reviewer` |
+| Before acting on a load-bearing claim about the codebase | `adversarial-validate` |
+
+- Run `principal-review` before presenting a plan for approval and before handing back the implementation when the work changes a contract others rely on, crosses architectural boundaries or materially changes deployment, CI, security or data handling.
+- Judge risk by behavior. A one-line change to authentication, firewall access or permissions qualifies. Skip routine edits and simple scripts without those risks unless I ask.
+- Only the top-level session starts reviews. Delegated reviewers and subagents never launch another review, even if a skill calls for one.

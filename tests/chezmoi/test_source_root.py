@@ -10,7 +10,11 @@ import unittest
 
 REPO = Path(__file__).resolve().parents[2]
 PROFILES = ('arch-desktop', 'debian-server', 'devpod', 'devpod-slim', 'macos-work', 'silverblue')
+PRINCIPAL_REVIEW = '.agents/skills/principal-review/SKILL.md'
 INSTRUCTION_LINKS = {
+    '.gemini/config/AGENTS.md': '../../.agents/AGENTS.md',
+    '.gemini/config/skills/principal-review/SKILL.md': '../../../../' + PRINCIPAL_REVIEW,
+    '.claude/skills/principal-review/SKILL.md': '../../../' + PRINCIPAL_REVIEW,
     '.codex/AGENTS.md': '../.agents/AGENTS.md',
     '.codex/PROSE.md': '../.agents/PROSE.md',
     '.claude/PROSE.md': '../.agents/PROSE.md',
@@ -104,7 +108,7 @@ class SourceRootTest(unittest.TestCase):
                 targets = json.loads(self.chezmoi('dump', '--exclude', 'externals',
                                                 '--format', 'json', overrides=overrides))
                 self.assertIn('.config/fish/config.fish', targets)
-                for name in ('.agents/AGENTS.md', '.agents/PROSE.md', '.claude/CLAUDE.md'):
+                for name in ('.agents/AGENTS.md', '.agents/PROSE.md', '.claude/CLAUDE.md', PRINCIPAL_REVIEW):
                     self.assertEqual(targets[name]['type'], 'file')
                 self.assertIn('~/.agents/PROSE.md', targets['.agents/AGENTS.md']['contents'])
                 wrapper = targets['.claude/CLAUDE.md']['contents']
@@ -148,7 +152,7 @@ class SourceRootTest(unittest.TestCase):
     def test_instruction_migration(self):
         self.chezmoi('init')
         names = ('.agents/AGENTS.md', '.agents/PROSE.md', '.claude/CLAUDE.md',
-                 *INSTRUCTION_LINKS)
+                 PRINCIPAL_REVIEW, *INSTRUCTION_LINKS)
         paths = [str(self.dest / name) for name in names]
         for existing in (False, True):
             with self.subTest(existing=existing):
@@ -158,7 +162,7 @@ class SourceRootTest(unittest.TestCase):
                     if existing:
                         path.parent.mkdir(parents=True, exist_ok=True)
                         path.write_text('previous managed instructions\n')
-                for directory in ('.claude', '.codex'):
+                for directory in ('.claude', '.codex', '.gemini/config'):
                     sentinel = self.dest / directory / 'unmanaged'
                     sentinel.parent.mkdir(parents=True, exist_ok=True)
                     sentinel.write_text('preserve me\n')
@@ -169,7 +173,7 @@ class SourceRootTest(unittest.TestCase):
                     self.assertTrue(path.is_symlink())
                     self.assertEqual(os.readlink(path), target)
                     self.assertEqual(path.read_text(), (path.parent / target).read_text())
-                for directory in ('.claude', '.codex'):
+                for directory in ('.claude', '.codex', '.gemini/config'):
                     self.assertEqual((self.dest / directory / 'unmanaged').read_text(),
                                      'preserve me\n')
                 self.chezmoi('apply', '--exclude', 'scripts,externals', *paths)
