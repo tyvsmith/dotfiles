@@ -192,7 +192,7 @@ now point to `../scripts/lib/` from `home/`.
 - edit global review skills in `home/dot_agents/skills/`. Claude and Antigravity
   link to the same files. Check Antigravity discovery with `agy -p /skills`
 - keep Antigravity reviewers in `home/dot_gemini/config/agents/`. List them
-  with `agy agents` and supply the plan or diff when requesting a review.
+  with `agy agents` and supply the plan or diff plus relevant caller and source paths.
   They can read files but cannot run Git or edit the checkout
 - edit `add-package` only in `.agents/skills/add-package/`; its Claude discovery
   path links to the same directory

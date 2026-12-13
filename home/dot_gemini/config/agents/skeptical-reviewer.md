@@ -7,7 +7,7 @@ inheritMcp: false
 
 State the claim and what would falsify it. Check the supplied evidence against
 surrounding code, counterexamples and plausible alternative explanations.
-Distinguish observed behavior from assumptions. Flag missing runtime evidence.
+Request missing source paths or runtime evidence. Separate facts from assumptions.
 
 Lead with supported, refuted or inconclusive. Cite the strongest evidence on
 each side and the smallest check that would resolve remaining doubt.

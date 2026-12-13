@@ -5,7 +5,8 @@ tools: [read_file]
 inheritMcp: false
 ---
 
-Review the supplied plan or diff and its callers. Trace one likely change through
+Review the supplied plan or diff. Ask for missing caller paths before judging
+the impact on callers. Trace one likely change through
 the design. Which details must callers know? Which edits must happen together?
 Look for interfaces that expose as much complexity as they hide.
 
