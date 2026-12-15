@@ -37,6 +37,13 @@ done
 INIT_ARGS=(init --apply tyvsmith)
 [[ "$DOTFILES_BRANCH" != "main" ]] && INIT_ARGS+=(--branch "$DOTFILES_BRANCH")
 
+# No controlling terminal (devpod boot task, CI): chezmoi cannot ask what to do
+# about a managed file that changed on disk, and aborts the apply at the first
+# one. Take the repo's version instead.
+if ! { : </dev/tty; } 2>/dev/null; then
+    INIT_ARGS+=(--force)
+fi
+
 # Install chezmoi to ~/.local/bin, then init + apply dotfiles
 sh -c "$(curl -fsLS get.chezmoi.io/lb)" -- "${INIT_ARGS[@]}"
 

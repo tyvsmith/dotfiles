@@ -3,6 +3,10 @@
 # Git only reads ~/.gitconfig OR ~/.config/git/config (not both).
 # By injecting an [include], Chef/devpod/system defaults in ~/.gitconfig
 # are preserved and our settings override via last-value-wins.
+#
+# Runs before any file is applied: once ~/.gitconfig exists, `git config
+# --global` from other tools (the devpod's git-ai service) writes there rather
+# than into the chezmoi-managed XDG file.
 
 set -euo pipefail
 

@@ -129,6 +129,9 @@ class SourceRootTest(unittest.TestCase):
                              '.config/punktfunk/hooks.json',
                              '.config/systemd/user/punktfunk-host.service.d/steam-controller.conf'):
                     self.assertEqual(name in targets, profile == 'arch-desktop')
+                # ~/.devpod is devpod platform state on the pod; only the Mac links it.
+                self.assertEqual('.devpod' in targets, profile == 'macos-work')
+                self.assertEqual(targets['03-setup-gitconfig.sh']['condition'], 'always')
                 installer = targets['49-install-omarchy-plugins.sh']['contents']
                 if profile != 'arch-desktop':
                     self.assertEqual(installer.strip(), '#!/usr/bin/env bash\nexit 0')

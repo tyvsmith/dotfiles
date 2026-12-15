@@ -29,6 +29,13 @@
 .config/devpod/**
 {{ end }}
 
+{{ if get $p "devpod" }}
+# On a devpod, ~/.devpod is the platform's own state dir (init markers and the
+# log of the task running this apply). Replacing it with the symlink deletes
+# that state mid-boot and aborts the apply. Only the Mac needs the symlink.
+.devpod
+{{ end }}
+
 {{ if not (and (get $p "devpod") (get $p "brew")) }}
 # Linuxbrew snapshot restore — only brew-based devpods (devpod-slim uses mise)
 .local/bin/devpod-linuxbrew-fetch
