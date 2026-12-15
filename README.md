@@ -163,8 +163,8 @@ dotfiles/
 │   ├── dot_agents/              # Shared tool instructions
 │   ├── dot_claude/
 │   ├── dot_codex/
-│   ├── private_dot_ssh/         # SSH configuration
-│   └── symlink_dot_devpod.tmpl
+│   ├── dot_devpod/              # devpod CLI config (work Mac only)
+│   └── private_dot_ssh/         # SSH configuration
 ├── install.sh                   # Bootstrap entry point
 ├── scripts/                     # Repository helpers
 ├── tests/

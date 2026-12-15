@@ -21,19 +21,12 @@
 .config/resticprofile/**
 {{ end }}
 
-{{ if not (get $p "work") }}
-# Work-only: devpod CLI config and the ~/.devpod symlink to it. Gated on work,
-# not devpod, to match personal.devpod.yaml.tmpl: the work Mac runs the CLI.
+{{ if or (not (get $p "work")) (get $p "devpod") }}
+# ~/.devpod holds the devpod CLI's personal.devpod.yaml, which only the work
+# Mac needs. On a devpod that path is the platform's own state dir (init
+# markers, boot-task logs), so chezmoi stays out of it.
 .devpod
-.config/devpod
-.config/devpod/**
-{{ end }}
-
-{{ if get $p "devpod" }}
-# On a devpod, ~/.devpod is the platform's own state dir (init markers and the
-# log of the task running this apply). Replacing it with the symlink deletes
-# that state mid-boot and aborts the apply. Only the Mac needs the symlink.
-.devpod
+.devpod/**
 {{ end }}
 
 {{ if not (and (get $p "devpod") (get $p "brew")) }}
