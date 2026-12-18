@@ -1,0 +1,7 @@
+# Work hosts
+
+# Devpod bastion hop: no connection sharing, so one bad connection cannot
+# stall every devpod. Each devpod still keeps its own shared connection.
+Host devpod-proxy-*
+    ControlMaster no
+    ControlPath none
