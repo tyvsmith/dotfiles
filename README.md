@@ -229,15 +229,10 @@ git push
 ## Workspace actions
 
 Import [t3.json](t3.json) in T3 Code under Settings → Projects → Actions.
-In a Herdr shell, run the same commands from the checkout root.
-
-| Action | Command |
-| --- | --- |
-| Run offline tests | `./tests/run.sh` |
-| Preview managed paths | `chezmoi --source . --no-pager --skip-secrets managed --include=files,symlinks --exclude=scripts,externals,encrypted` |
-
-The preview lists file and symlink paths for your configured chezmoi profile.
-It shows no contents or change status and runs no install scripts.
+In Herdr, change to the intended checkout root with `cd "$(git rev-parse --show-toplevel)"`
+and run the same commands from `t3.json` there. **List managed paths** lists
+files and symlinks for your configured profile. It runs no install scripts
+and shows no contents or change status.
 
 ## Tests
 

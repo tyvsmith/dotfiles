@@ -7,7 +7,7 @@
       "icon": "test"
     },
     {
-      "name": "Preview managed paths",
+      "name": "List managed paths",
       "command": "chezmoi --source . --no-pager --skip-secrets managed --include=files,symlinks --exclude=scripts,externals,encrypted",
       "icon": "configure"
     }
