@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Claude Desktop only stores SSH passwords, env vars and extension secrets when
+# the keyring backend is passed explicitly; on Hyprland it otherwise picks one
+# itself and treats storage as insecure. Mirrors Omarchy's chromium-flags pin.
+exec /usr/bin/claude-desktop --password-store=gnome-libsecret "$@"
