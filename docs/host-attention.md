@@ -1,7 +1,12 @@
-# Find work that needs input
+# Find blocked work and missing alerts
 
 T3 tracks threads. [Herdr Desktop](https://herdr.dev/) tracks terminals in
 `herdr-core`. Herdr TUI has its own server, integrations and alerts.
+
+First check whether the client already shows the waiting prompt. If it does,
+switch away from the active tab and check notification permissions, Do Not
+Disturb and the client's sound settings. If a child is missing, check the host
+it was launched in below. Repair hooks only for a TUI integration problem.
 
 ## Check and repair TUI hooks
 
@@ -11,7 +16,9 @@ T3 tracks threads. [Herdr Desktop](https://herdr.dev/) tracks terminals in
 2. Close the affected CLI. Back up its [integration files](https://herdr.dev/tui/docs/integrations/)
    privately, including shared settings and any existing scripts or plugins.
    Check account overrides such as `CLAUDE_CONFIG_DIR` and `CODEX_HOME`.
-3. Reinstall just that target, e.g. `herdr integration install claude`.
+3. Check `chezmoi managed` for those paths first. Preserve any managed edits in
+   the source before the next apply. Reinstall just that target, e.g.
+   `herdr integration install claude`.
    Recheck status and start a fresh session. Repeat manually as needed.
 4. To undo, close the CLI and run `herdr integration uninstall claude`
    with the same target. Restore previous files from backup, preserving
