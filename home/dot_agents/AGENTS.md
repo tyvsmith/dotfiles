@@ -57,12 +57,7 @@ Standing rules, so they hold when no skill fires:
 - Never paste command output, CI logs, pass/fail tables, or exit codes into a PR. Naming a check under `Validation` is fine; reporting its result is not — CI reports results and the diff shows the code.
 - Every PR says why the change exists. If you cannot derive it, ask. Never invent one.
 
-### T3 PR waits
-
-- Only the parent watches. Children return the PR URL, head SHA, checks and review state. Check existing feedback first; only new comments wake the thread.
-- When asked to monitor or when checks or reviews block authorized work, use T3's `watch_pull_request` once per PR and end the turn. It replaces `iterate-pr` polling, timers and other monitors. Watches survive pushes.
-- On wake, verify the current head, checks and feedback. Use `iterate-pr` for authorized fixes and its stop conditions. End the turn again if still waiting. Call `unwatch_pull_request` on your watch before handoff or cancellation.
-- Watching alone authorizes no edits, reruns, pushes, replies, resolutions, readiness changes or merges. If watching is unavailable and no watch is active, use one parent wait loop within scope.
+- In T3, only the parent monitors PRs. When `watch_pull_request` is available, follow the `delegation` skill's PR watch rules instead of polling.
 
 ## Linking issues and PRs
 
