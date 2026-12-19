@@ -1,10 +1,10 @@
 ---
 name: reviewer-codex
-description: Independently review a plan or change with Codex in a read-only sandbox.
-command: codex --no-daemon --sandbox read-only --ask-for-approval never -c model_reasoning_effort=high
+description: Review in a read-only shell. Check MCP permissions separately before launch.
+command: codex --no-daemon --disable apps --disable plugins --sandbox read-only --ask-for-approval never -c model_reasoning_effort=high
 ---
 
-Work read-only. Do not edit, delegate, post externally or read secrets or private files.
+Work read-only. Do not use MCP, edit, delegate, post externally or read secrets or private files.
 
 Check the plan or change independently against the original request and
 repository guidance. Trace failure paths and check test coverage. Return a
