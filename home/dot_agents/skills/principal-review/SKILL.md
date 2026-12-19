@@ -11,7 +11,7 @@ Run this from the top-level session, including when the user asks you to review 
 
 - Honor a named reviewer. If unavailable, report that and ask before substituting.
 - Otherwise choose a top-tier model in its native harness at high effort. Choose a different model provider from the author, or from your own if the author is unknown. Claude running in Antigravity still counts as Claude.
-- In T3 Code use cross-provider delegation. Elsewhere check current CLI help for read-only or planning mode, such as `codex exec --sandbox read-only`, `claude -p --permission-mode plan` or `agy -p --mode plan`.
+- Use the `delegation` skill to launch and collect the independent review. Require read-only work and verify the reviewer can see the exact changes below.
 - If no other provider is available for an automatic review, disclose the gap. Where permitted, use fresh context on the same provider and label it as such. Otherwise report the skipped review and continue.
 
 ## Give the reviewer fresh context

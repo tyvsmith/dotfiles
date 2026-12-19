@@ -96,6 +96,11 @@ up while searching, and ones you mention in passing.
 - Treat runtime and maintenance as costs. Reuse setup, batch repeated work and parallelize independent cases safely. Measure the CI critical path before claiming savings.
 - When writing or changing tests, the top-level session must invoke `test-skeptic` with a separate reviewer before handoff. Review the need for the tests and their implementation together, even when `principal-review` also runs.
 
+## Delegation
+
+- Before launching authorized subagents, use the `delegation` skill. If it isn't listed, read `~/.agents/skills/delegation/SKILL.md`. Prefer visible T3 or Herdr children for substantial work. Keep quick lookups local.
+- A delegated worker returns its own result directly. Only the top-level session dispatches work or starts reviews.
+
 ## Review
 
 | When | Use |
