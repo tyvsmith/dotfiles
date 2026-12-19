@@ -1,0 +1,15 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "Run offline tests",
+      "command": "./tests/run.sh",
+      "icon": "test"
+    },
+    {
+      "name": "Preview managed paths",
+      "command": "chezmoi --source . --no-pager --skip-secrets managed --include=files,symlinks --exclude=scripts,externals,encrypted",
+      "icon": "configure"
+    }
+  ]
+}
