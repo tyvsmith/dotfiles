@@ -205,38 +205,6 @@ See [instruction discovery](https://code.claude.com/docs/en/memory#agentsmd).
 Preview the managed file-to-symlink replacements with `chezmoi diff` before
 applying. Existing `~/.claude/PROSE.md` and `~/.codex/PROSE.md` references keep working.
 
-## Hindsight
-
-On `arch-desktop` and `silverblue`, `chezmoi apply` supplies the private
-configuration and Oh My Pi loader. Once per machine, after applying, run:
-
-```sh
-npx --yes @vectorize-io/hindsight-coding-agents@0.9.1 install claude-code codex opencode2 agy
-```
-
-The installer owns the runtime, skills and registrations in shared client
-settings. Check for skipped registrations and open fresh sessions. Run the
-installer again to upgrade, changing the version above.
-
-Only `~/Code/dotfiles` and `~/Code/homelab-gitops` opt in. These are path
-prefixes: nested projects count too. Linked worktrees share the main checkout's
-bank. Sessions reflect on the first prompt and save conversation text and
-compact tool actions automatically. Commands and paths can contain secrets.
-Keep work and sensitive sessions outside these trees. Hosted inference can
-receive saved content. Setup skips history imports, Git ingestion and surveys.
-
-The all-bank token lives in `~/.hindsight/coding-agent.json` (0600).
-The bulk secret helpers skip this file. After editing it locally, encrypt
-the whole file from the repository root with **only the personal recipient**:
-
-```sh
-age -a -r "$(cat home/.age-public-key)" -o home/private_dot_hindsight/encrypted_private_coding-agent.json.age ~/.hindsight/coding-agent.json
-```
-
-Avoid `chezmoi re-add` for this file: the default recipients include work.
-Ignoring a file leaves existing copies in place. Before repurposing a personal
-home for work, uninstall the integration and remove the local config and loader.
-
 ## Updating
 
 ```bash

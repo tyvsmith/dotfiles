@@ -19,9 +19,8 @@ if [[ -f "$WORK_KEY_FILE" ]]; then
     RECIPIENT_ARGS+=(-r "$(cat "$WORK_KEY_FILE")")
 fi
 
-# Hindsight uses only the personal recipient. Never add the work key.
-find "$REPO_ROOT/home" -path "$REPO_ROOT/home/private_dot_hindsight" -prune -o \
-    -name "decrypted_*" -type f -print | while read -r plaintext_file; do
+# Find and encrypt all decrypted_* files
+find "$REPO_ROOT/home" -name "decrypted_*" -type f | while read -r plaintext_file; do
     dir=$(dirname "$plaintext_file")
     filename=$(basename "$plaintext_file")
 

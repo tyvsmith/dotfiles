@@ -67,24 +67,11 @@ class SourceRootTest(unittest.TestCase):
         self.assertEqual(self.chezmoi('execute-template', template), expected)
         self.assertEqual(self.chezmoi('source-path').strip(), str(self.source / 'home'))
 
-    def test_tracked_secret_recipients(self):
+    def test_tracked_secrets_use_two_hybrid_recipients(self):
         for path in (REPO / 'home').rglob('encrypted_*.age'):
             with self.subTest(path=path):
                 header = subprocess.check_output(['age-inspect', '--json', path])
-                count = 1 if path.parent.name == 'private_dot_hindsight' else 2
-                self.assertEqual(json.loads(header)['stanza_types'], ['mlkem768x25519'] * count)
-
-    def test_hindsight_personal_only(self):
-        source = 'home/private_dot_hindsight/encrypted_private_coding-agent.json.age'
-        shutil.copyfile(REPO / source, self.source / source)
-        for profile in PROFILES:
-            with self.subTest(profile=profile):
-                self.config.write_text('')
-                self.chezmoi('init', profile=profile)
-                managed = self.chezmoi('managed', profile=profile).splitlines()
-                personal = profile in ('arch-desktop', 'silverblue')
-                self.assertEqual('.hindsight/coding-agent.json' in managed, personal)
-                self.assertEqual('.omp/agent/extensions/hindsight.ts' in managed, personal)
+                self.assertEqual(json.loads(header)['stanza_types'], ['mlkem768x25519'] * 2)
 
     def test_secret_helpers_only_process_home(self):
         keys = []
