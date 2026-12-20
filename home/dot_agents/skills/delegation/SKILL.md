@@ -9,14 +9,16 @@ Route already authorized work through the active host so the user can inspect an
 
 ## Choose the worker
 
-Honor explicit choices and the calling skill's constraints first. Use available authenticated models, checking the live catalog or CLI help. Ask before substituting a requested model, changing machines or adding paid API use.
+Honor explicit choices and the calling skill's constraints first. Resolve authenticated models from the live catalog or CLI help. Prefer rolling aliases over version pins. Ask before substituting a requested model, changing machines or adding paid API use.
 
 | Role | Preference |
 |---|---|
-| Architecture | Claude Opus, then flagship GPT |
-| Implementation | Codex, then Opus |
-| Independent review or skeptic | High effort, different underlying model provider from the author; Claude via another client still counts as Claude |
-| Investigation | Sonnet or a fast available model |
+| Architecture | Latest available Claude Fable (`fable`), high effort |
+| Implementation | Current session model, then the worker's configured default |
+| Independent review or skeptic | Strongest available model from a different underlying provider, high effort. Claude via another client still counts as Claude |
+| Investigation | A fast, capable model |
+
+For architecture and review, use `fable` with Claude or the configured default with Codex. Verify the selection meets the role's requirements.
 
 Keep quick lookups local. For substantial work, prefer T3, then a verified Herdr host, then native delegation. Preserve tool, sandbox and approval limits. Disclose gaps before choosing an allowed fallback. Never switch routes while a launch may be live.
 
@@ -63,7 +65,7 @@ Avoid `-p` shorthand. It selects print mode in Claude, agy and OMP.
 Require a nonempty `HC_TERMINAL_ID` and verify the caller with `hc get "$HC_TERMINAL_ID"`. Check `hc --skill` and `hc templates`. Use a matching template or interactive CLI. **Codex under hc requires `--no-daemon`, including templates**. Never manufacture a missing marker.
 
 ```sh
-hc run --bg --json --name "review-$$" --cwd "$PWD" -- claude --model opus --effort high \
+hc run --bg --json --name "review-$$" --cwd "$PWD" -- claude --model fable --effort high \
   --permission-mode plan --strict-mcp-config --tools Read,Glob,Grep -- "${brief:?}"
 ```
 
