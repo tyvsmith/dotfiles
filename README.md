@@ -205,6 +205,26 @@ See [instruction discovery](https://code.claude.com/docs/en/memory#agentsmd).
 Preview the managed file-to-symlink replacements with `chezmoi diff` before
 applying. Existing `~/.claude/PROSE.md` and `~/.codex/PROSE.md` references keep working.
 
+## Hindsight
+
+`chezmoi apply` on `arch-desktop` and `silverblue` installs the pinned npm
+integration for Claude Code, Codex, OpenCode v2 and Antigravity CLI. Oh My Pi
+loads the bundled Pi extension. Restart clients after applying. Check the
+installer output for skipped registrations, especially if `claude` is absent.
+
+Only `~/Code/dotfiles` and `~/Code/homelab-gitops` opt in. These are path
+prefixes: nested projects count too. Linked worktrees share the main checkout's
+bank. Sessions reflect on the first prompt and save conversation text and
+compact tool actions automatically. Commands and paths can contain secrets.
+Keep work and sensitive sessions outside these trees. Hosted inference can
+receive saved content. Setup skips history imports, Git ingestion and surveys.
+
+The all-bank token lives in `~/.hindsight/coding-agent.json` (0600). To rotate,
+pipe the new API key from the secret manager into
+`age -a -r "$(cat home/.age-public-key)" > home/.chezmoitemplates/hindsight-token.age`
+and apply again. Use only the personal recipient. Switching to another profile
+disables the managed config and removes its token; restart running clients.
+
 ## Updating
 
 ```bash

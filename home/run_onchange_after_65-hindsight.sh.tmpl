@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+dir="$HOME/.hindsight"
+config="$dir/coding-agent.json"
+extension="$HOME/.omp/agent/extensions/hindsight.ts"
+{{ $p := index .profiles .profile -}}
+{{ if and (has .profile (list "arch-desktop" "silverblue")) (get $p "decrypt") (not (get $p "work")) -}}
+# Rerun on rotation without rendering credentials into the script or diff.
+# {{ include ".chezmoitemplates/hindsight-token.age" | sha256sum }}
+mkdir -p "$dir" "$(dirname "$extension")"
+loader='export { default } from "../../../.hindsight/coding-agents/dist/pi.js"'
+if [[ -L "$extension" || ( -e "$extension" && $(cat "$extension") != "$loader" ) ]]; then
+    echo "Refusing to overwrite unmanaged $extension" >&2
+    exit 1
+fi
+if [[ -e "$config" ]] && ! jq -e '.managedBy == "dotfiles"' "$config" >/dev/null; then
+    echo "Refusing to overwrite unmanaged $config" >&2
+    exit 1
+fi
+tmp=$(mktemp "$dir/.config.XXXXXXXX")
+trap 'rm -f "$tmp"' EXIT
+chezmoi decrypt "$CHEZMOI_SOURCE_DIR/.chezmoitemplates/hindsight-token.age" |
+    jq -Res 'if length == 0 then error("empty Hindsight token") else {
+        managedBy: "dotfiles",
+        serverMode: "self-hosted",
+        apiUrl: "https://hindsight.tysmith.app",
+        apiToken: rtrimstr("\n"),
+        optInOnly: true,
+        mapPathToBank: {
+            "~/Code/dotfiles": "tyvsmith-dotfiles",
+            "~/Code/homelab-gitops": "tyvsmith-homelab-gitops"
+        },
+        autoInject: "reflect",
+        retainSessions: true,
+        retainExtractionMode: "concise",
+        autoSeed: false,
+        codebaseSurvey: false,
+        gitIngest: "none",
+        autoUpdate: false
+    } end' > "$tmp"
+mv "$tmp" "$config"
+cd "$HOME"
+runner=()
+if ! command -v npx >/dev/null; then
+    runner=(mise exec node@latest --)
+fi
+"${runner[@]}" npx --yes @vectorize-io/hindsight-coding-agents@0.9.1 \
+    install claude-code codex opencode2 agy </dev/null
+# Oh My Pi discovers extensions separately from Pi.
+echo "$loader" > "$extension"
+{{ else -}}
+# A profile switch must also disable previously installed hooks.
+if [[ -f "$config" ]] && jq -e '.managedBy == "dotfiles"' "$config" >/dev/null; then
+    echo '{"managedBy":"dotfiles","disabled":true,"optInOnly":true}' > "$config"
+fi
+{{ end -}}
