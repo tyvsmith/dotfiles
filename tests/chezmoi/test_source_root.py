@@ -14,12 +14,14 @@ INSTRUCTION_LINKS = {
     '.codex/AGENTS.md': '.agents/AGENTS.md',
     '.codex/PROSE.md': '.agents/PROSE.md',
     '.claude/PROSE.md': '.agents/PROSE.md',
+    '.config/opencode/AGENTS.md': '.agents/AGENTS.md',
     '.gemini/config/AGENTS.md': '.agents/AGENTS.md',
 }
-for skill in ('principal-review', 'test-skeptic'):
+for skill in ('delegation', 'principal-review', 'test-skeptic'):
     for client in ('.claude', '.gemini/config'):
         INSTRUCTION_LINKS[f'{client}/skills/{skill}/SKILL.md'] = f'.agents/skills/{skill}/SKILL.md'
 INSTRUCTION_FILES = {'.claude/CLAUDE.md', *INSTRUCTION_LINKS.values()}
+CLIENT_DIRS = ('.claude', '.codex', '.config/opencode', '.gemini/config')
 
 
 class SourceRootTest(unittest.TestCase):
@@ -167,7 +169,7 @@ class SourceRootTest(unittest.TestCase):
                     if existing:
                         path.parent.mkdir(parents=True, exist_ok=True)
                         path.write_text('previous managed instructions\n')
-                for directory in ('.claude', '.codex', '.gemini/config'):
+                for directory in CLIENT_DIRS:
                     sentinel = self.dest / directory / 'unmanaged'
                     sentinel.parent.mkdir(parents=True, exist_ok=True)
                     sentinel.write_text('preserve me\n')
@@ -177,7 +179,7 @@ class SourceRootTest(unittest.TestCase):
                     path = self.dest / name
                     self.assertTrue(path.is_symlink())
                     self.assertTrue(path.samefile(self.dest / target), name)
-                for directory in ('.claude', '.codex', '.gemini/config'):
+                for directory in CLIENT_DIRS:
                     self.assertEqual((self.dest / directory / 'unmanaged').read_text(),
                                      'preserve me\n')
                 self.chezmoi('apply', '--exclude', 'scripts,externals', *paths)

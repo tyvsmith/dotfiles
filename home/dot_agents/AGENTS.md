@@ -57,6 +57,8 @@ Standing rules, so they hold when no skill fires:
 - Never paste command output, CI logs, pass/fail tables, or exit codes into a PR. Naming a check under `Validation` is fine; reporting its result is not — CI reports results and the diff shows the code.
 - Every PR says why the change exists. If you cannot derive it, ask. Never invent one.
 
+- In T3, only the parent monitors PRs. When `watch_pull_request` is available, follow the `delegation` skill's PR watch rules instead of polling.
+
 ## Linking issues and PRs
 
 Whenever a GitHub issue or PR comes up, hand me a clickable link — never a bare
@@ -95,6 +97,11 @@ up while searching, and ones you mention in passing.
 - Exercise the smallest real boundary that exposes the fault. Use fast unit tests for isolated decisions. When tools interact, exercise the real integration. Use fakes for unsafe effects or failures you cannot reliably induce.
 - Treat runtime and maintenance as costs. Reuse setup, batch repeated work and parallelize independent cases safely. Measure the CI critical path before claiming savings.
 - When writing or changing tests, the top-level session must invoke `test-skeptic` with a separate reviewer before handoff. Review the need for the tests and their implementation together, even when `principal-review` also runs.
+
+## Delegation
+
+- Before launching authorized subagents, use the `delegation` skill. If it isn't listed, read `~/.agents/skills/delegation/SKILL.md`. Prefer visible T3 or Herdr children for substantial work. Keep quick lookups local.
+- A delegated worker returns its own result directly. Only the top-level session dispatches work or starts reviews.
 
 ## Review
 
