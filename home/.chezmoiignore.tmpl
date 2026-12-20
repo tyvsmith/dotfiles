@@ -13,6 +13,12 @@
 **/*.age
 {{ end }}
 
+{{ if not (and (has .profile (list "arch-desktop" "silverblue")) (get $p "decrypt") (not (get $p "work"))) }}
+.hindsight
+.hindsight/**
+.omp/agent/extensions/hindsight.ts
+{{ end }}
+
 {{ if not (get $p "backup") }}
 # restic backups only run on personal machines (profile backup: true).
 # Skipping the whole config dir keeps the decrypt() in the profile template from

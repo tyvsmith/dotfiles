@@ -67,76 +67,24 @@ class SourceRootTest(unittest.TestCase):
         self.assertEqual(self.chezmoi('execute-template', template), expected)
         self.assertEqual(self.chezmoi('source-path').strip(), str(self.source / 'home'))
 
-    def test_tracked_secrets_use_two_hybrid_recipients(self):
+    def test_tracked_secret_recipients(self):
         for path in (REPO / 'home').rglob('encrypted_*.age'):
             with self.subTest(path=path):
                 header = subprocess.check_output(['age-inspect', '--json', path])
-                self.assertEqual(json.loads(header)['stanza_types'], ['mlkem768x25519'] * 2)
+                count = 1 if path.parent.name == 'private_dot_hindsight' else 2
+                self.assertEqual(json.loads(header)['stanza_types'], ['mlkem768x25519'] * count)
 
     def test_hindsight_personal_only(self):
-        token = self.source / 'home/.chezmoitemplates/hindsight-token.age'
-        header = subprocess.check_output(['age-inspect', '--json', token])
-        self.assertEqual(json.loads(header)['stanza_types'], ['mlkem768x25519'])
-        identity = self.dest / '.config/chezmoi/age-key.txt'
-        identity.parent.mkdir(parents=True)
-        subprocess.run(['age-keygen', '-pq', '-o', identity], check=True, capture_output=True)
-        recipient = subprocess.check_output(['age-keygen', '-y', identity], text=True).strip()
-        token.write_bytes(subprocess.check_output(['age', '-a', '-r', recipient], input=b'test-key'))
-        bindir = self.root / 'bin'
-        bindir.mkdir()
-        npx = bindir / 'npx'
-        npx.write_text('#!/bin/sh\necho "$@" >> "$HOME/installs"\n')
-        npx.chmod(0o755)
-        env = os.environ | {'HOME': str(self.dest), 'PATH': f'{bindir}:{os.environ["PATH"]}',
-                            'XDG_CONFIG_HOME': str(self.dest / '.config'),
-                            'CHEZMOI_SOURCE_DIR': str(self.source / 'home')}
-        config = self.dest / '.hindsight/coding-agent.json'
-        template = self.source / 'home/run_onchange_after_65-hindsight.sh.tmpl'
-        for profile in ('arch-desktop', 'macos-work', 'silverblue', 'devpod', 'devpod-slim', 'debian-server'):
+        source = 'home/private_dot_hindsight/encrypted_private_coding-agent.json.age'
+        shutil.copyfile(REPO / source, self.source / source)
+        for profile in PROFILES:
             with self.subTest(profile=profile):
                 self.config.write_text('')
                 self.chezmoi('init', profile=profile)
-                shutil.copyfile(self.config, identity.parent / 'chezmoi.toml')
-                script = self.chezmoi('execute-template', template.read_text(), profile=profile)
-                self.assertNotIn('test-key', script)
-                subprocess.run(['bash'], input=script, text=True, env=env, check=True)
-                settings = json.loads(config.read_text())
-                if profile not in ('arch-desktop', 'silverblue'):
-                    self.assertTrue(settings['disabled'])
-                    self.assertNotIn('apiToken', settings)
-                    continue
-                self.assertEqual(config.stat().st_mode & 0o777, 0o600)
-                self.assertEqual(settings['apiToken'], 'test-key')
-                self.assertEqual(settings['autoInject'], 'reflect')
-                self.assertTrue(settings['retainSessions'])
-                self.assertTrue(settings['optInOnly'])
-                self.assertEqual(settings['mapPathToBank'], {
-                    '~/Code/dotfiles': 'tyvsmith-dotfiles',
-                    '~/Code/homelab-gitops': 'tyvsmith-homelab-gitops',
-                })
-                self.assertEqual(settings['gitIngest'], 'none')
-                for key in ('autoSeed', 'codebaseSurvey', 'autoUpdate'):
-                    self.assertFalse(settings[key])
-        installs = (self.dest / 'installs').read_text().splitlines()
-        self.assertEqual(len(installs), 2)
-        for command in installs:
-            self.assertIn('install claude-code codex opencode2 agy', command)
-            self.assertNotIn('test-key', command)
-
-        self.config.write_text('')
-        self.chezmoi('init', profile='arch-desktop')
-        shutil.copyfile(self.config, identity.parent / 'chezmoi.toml')
-        script = self.chezmoi('execute-template', template.read_text(), profile='arch-desktop')
-        extension = self.dest / '.omp/agent/extensions/hindsight.ts'
-        extension.write_text('// custom')
-        result = subprocess.run(['bash'], input=script, text=True, env=env, capture_output=True)
-        self.assertIn('Refusing to overwrite', result.stderr)
-        self.assertEqual(extension.read_text(), '// custom')
-        extension.unlink()
-        config.write_text('{"apiToken":"custom"}')
-        result = subprocess.run(['bash'], input=script, text=True, env=env, capture_output=True)
-        self.assertIn('Refusing to overwrite', result.stderr)
-        self.assertEqual(config.read_text(), '{"apiToken":"custom"}')
+                managed = self.chezmoi('managed', profile=profile).splitlines()
+                personal = profile in ('arch-desktop', 'silverblue')
+                self.assertEqual('.hindsight/coding-agent.json' in managed, personal)
+                self.assertEqual('.omp/agent/extensions/hindsight.ts' in managed, personal)
 
     def test_secret_helpers_only_process_home(self):
         keys = []

@@ -28,8 +28,9 @@ else
     exit 1
 fi
 
-# Find and decrypt all encrypted_*.age files
-find "$REPO_ROOT/home" -name "encrypted_*.age" -type f | while read -r encrypted_file; do
+# The work key cannot decrypt personal-only Hindsight credentials.
+find "$REPO_ROOT/home" -path "$REPO_ROOT/home/private_dot_hindsight" -prune -o \
+    -name "encrypted_*.age" -type f -print | while read -r encrypted_file; do
     dir=$(dirname "$encrypted_file")
     filename=$(basename "$encrypted_file")
 
