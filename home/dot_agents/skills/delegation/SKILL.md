@@ -32,7 +32,7 @@ Keep quick lookups local. For substantial work, prefer T3, then a verified Herdr
 
 Include the goal, constraints, exact checkout and revision or local changes, owned files, verification and expected result. Exclude secrets and private inputs. Forbid further delegation, PR watching, external posting and unrelated edits. Give reviewers fresh context without the author's conclusions.
 
-Before any review, verify read-only controls including external tools. Plan mode may allow writes; a shell sandbox doesn't constrain MCP. For Claude restrict built-ins to `--tools Read,Glob,Grep` with `--strict-mcp-config` and provide a sanitized diff to read. For Codex check enabled servers with `codex --disable apps --disable plugins mcp list --json` locally, without printing credentials. Disable writable servers individually for the invocation or skip the template. If controls cannot be verified, use a safe alternative or report the review gap.
+Before any review, verify read-only controls including external tools. Plan mode may allow writes; a shell sandbox doesn't constrain MCP. For Claude restrict built-ins to `--tools Read,Glob,Grep` with `--strict-mcp-config` and provide a sanitized diff to read. For Codex use a read-only sandbox, disable apps and plugins, and check remaining MCP servers locally without printing credentials. Disable writable servers for the invocation. If controls cannot be verified, use a safe alternative or report the review gap.
 
 For Antigravity, check `agy agents` for a matching restricted role. Verify its tool allowlist and `inheritMcp: false`. Use `skeptical-reviewer` for refutation and `ousterhout-reviewer` for module design only when their scope fits.
 
@@ -56,7 +56,7 @@ For authorized monitoring, check existing feedback first; only new comments wake
 
 Environment IDs can survive nested shells, daemons and remote hops. Match the host's foreground process or TTY to this session's ancestry. A matching ID or cwd alone is insufficient. If ambiguous, skip Herdr. Never target a focused pane by default.
 
-Check installed `--help` and template arguments before launch. Verify model and effort. If a required control is unsupported, skip that route.
+Check installed `--help` before launch. Verify model and effort. If a required control is unsupported, skip that route.
 
 | Client | Interactive first prompt | Model and effort |
 |---|---|---|
@@ -70,7 +70,7 @@ Avoid `-p` shorthand. It selects print mode in Claude, agy and OMP.
 
 ### Herdr Desktop / Core
 
-Require a nonempty `HC_TERMINAL_ID` and verify the caller with `hc get "$HC_TERMINAL_ID"`. Never manufacture a missing marker. Check `hc --skill` and `hc templates`. Use a template when it supplies required controls; otherwise launch the interactive CLI directly with the brief. No named template is required. **Codex under hc requires `--no-daemon`, including templates**.
+Require a nonempty `HC_TERMINAL_ID` and verify the caller with `hc get "$HC_TERMINAL_ID"`. Never manufacture a missing marker. Check `hc --skill` and launch the interactive CLI directly with the brief. **Codex under hc requires `--no-daemon`**.
 
 ```sh
 hc run --bg --json --name "review-$$" --cwd "$PWD" -- claude --model fable --effort high \
@@ -89,7 +89,7 @@ Require `HERDR_ENV=1`, a current `HERDR_PANE_ID` and `herdr pane current --curre
 
 ### Standalone or no verified host
 
-Prefer a native named subagent with verified model and permissions. For cross-provider work unavailable there, check the target CLI's help for bounded noninteractive execution, e.g. `codex exec --sandbox read-only`. Collect its final response and exit status. If no safe route exists, report the gap.
+Prefer a native subagent with verified model and permissions. For cross-provider work unavailable there, check the target CLI's help for bounded noninteractive execution. Collect its final response and exit status. If no safe route exists, report the gap.
 
 ## Common mistakes
 
