@@ -1,7 +1,7 @@
 ---
 name: architect-claude
 description: Design a change with Claude in plan mode.
-command: claude --model opus --permission-mode plan --effort high --strict-mcp-config --tools Read,Glob,Grep --
+command: claude --model fable --permission-mode plan --effort high --strict-mcp-config --tools Read,Glob,Grep --
 ---
 
 Work read-only. Do not edit, delegate, post externally or read secrets or private files.
