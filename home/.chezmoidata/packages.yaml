@@ -409,6 +409,14 @@ packages:
     mise: "aqua:herdrdev/herdr"
     apt: false
 
+  hindsight-cli:
+    tags: [ai]
+    desc: "Hindsight CLI for memory and checkpoint management"
+    work: false
+    pacman: hindsight-cli-bin
+    brew: false
+    apt: false
+
   openai-codex-desktop:
     tags: [ui]
     desc: "Official ChatGPT desktop app with Codex"
