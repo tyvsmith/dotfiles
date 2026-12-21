@@ -46,5 +46,5 @@ CleanAfter
 # Url, not a bare Path: paru builds in a Path repo in place and CleanAfter then
 # runs git restore/clean there, discarding uncommitted work in this checkout.
 [dotfiles]
-Url = {{ .chezmoi.workingTree }}
+Url = file://{{ .chezmoi.workingTree }}
 Path = pkgbuilds
