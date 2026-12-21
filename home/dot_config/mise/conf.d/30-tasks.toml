@@ -1,0 +1,7 @@
+[tasks."install:hindsight"]
+description = "Install or repair Hindsight coding integrations"
+dir = "~"
+run = """
+test -s "$HOME/.hindsight/coding-agent.json" || exit 1
+npx --yes @vectorize-io/hindsight-coding-agents@latest install claude-code codex opencode2 agy
+"""

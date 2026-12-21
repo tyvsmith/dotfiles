@@ -1,0 +1,3 @@
+{{- $client := include "private_dot_hindsight/encrypted_private_coding-agent.json.age" | decrypt | fromJson -}}
+api_url = {{ $client.apiUrl | toJson }}
+api_key = {{ $client.apiToken | toJson }}
