@@ -1,0 +1,19 @@
+{{- $s := include ".chezmoitemplates/hindsight-secrets.json.age" | decrypt | fromJson -}}
+{
+  "serverMode": "self-hosted",
+  "apiUrl": {{ $s.apiUrl | toJson }},
+  "apiToken": {{ $s.apiToken | toJson }},
+
+  "optInOnly": true,
+  "optInPaths": ["~/Code"],
+  "bankIdTemplate": "tyvsmith-{gitProject}",
+
+  "autoInject": "reflect",
+  "reflectTimeoutMs": 30000,
+  "retainSessions": true,
+  "retainExtractionMode": "concise",
+
+  "autoSeed": true,
+  "codebaseSurvey": false,
+  "gitIngest": "none"
+}
