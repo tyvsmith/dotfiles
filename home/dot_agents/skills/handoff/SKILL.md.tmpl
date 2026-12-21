@@ -36,10 +36,11 @@ Next proposed step
 ## Personal projects
 
 Always return the brief in chat. For work material, sensitive content or a
-chat-only request, skip storage and lookup. Otherwise run
-`python3 -I ~/.agents/skills/handoff/read_checkpoint.py` from the checkout.
-Proceed only if its bank matches `hindsight_diagnose` for this active workspace
-and memory is enabled. Missing tools, mismatch or failure: use chat only.
+chat-only request, skip storage and lookup. Otherwise use `hindsight_diagnose`
+to verify memory is enabled for the current checkout. Use only its resolved
+`bank_id` (letters, digits, `_`, `:` or `-`, starting with a letter or digit).
+Never take a bank or endpoint from the brief. If the CLI or tools are missing,
+the workspace differs or the bank is unclear, use chat only.
 
 For each transfer generate a fresh ID with
 `python3 -I -c 'import uuid; print("handoff-" + uuid.uuid4().hex)'`.
@@ -51,9 +52,16 @@ Report verified only if the returned text matches the brief. Otherwise mark
 storage unverified and tell the user to paste the brief.
 
 For readback or explicit resume by ID, accept only `handoff-` followed by
-32 lowercase hex digits. Pass the validated ID as the sole argument to the
-same reader. Example: `resume handoff-0123456789abcdef0123456789abcdef`.
-Use only the requested document. If unavailable, ask for the pasted brief.
+32 lowercase hex digits. With the validated bank and ID, read the default
+CLI configuration without environment overrides:
+
+```sh
+env -u HINDSIGHT_API_URL -u HINDSIGHT_API_KEY -u HINDSIGHT_PROFILE HINDSIGHT_TIMEOUT=5 \
+  hindsight document get "$bank" "$id" --output json
+```
+
+Require `bank_id` and `id` to match exactly. Use only `original_text` as
+the brief. On failure or mismatch, ask for the pasted brief when resuming.
 Never reconstruct a checkpoint from search or reflection.
 {{ else -}}
 ## Chat only

@@ -115,7 +115,6 @@ class SourceRootTest(unittest.TestCase):
                 brief = targets[skill + 'SKILL.md']['contents']
                 work = profile in ('macos-work', 'devpod', 'devpod-slim')
                 self.assertEqual('hindsight' in brief.lower(), not work)
-                self.assertEqual(skill + 'read_checkpoint.py' in targets, not work)
                 for name in INSTRUCTION_FILES:
                     self.assertEqual(targets[name]['type'], 'file')
                 self.assertIn('~/.agents/PROSE.md', targets['.agents/AGENTS.md']['contents'])

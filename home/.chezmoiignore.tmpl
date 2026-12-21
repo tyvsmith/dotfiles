@@ -137,9 +137,7 @@
 .local/bin/hd2-screenshot
 {{ end }}
 
-{{ if get $p "work" }}
-.agents/skills/handoff/read_checkpoint.py
-{{ else }}
+{{ if not (get $p "work") }}
 # Work-only: aifx + claude settings-repair overrides (paths are target-relative)
 .local/share/overrides/bin/claude
 .local/share/overrides/bin/aifx
