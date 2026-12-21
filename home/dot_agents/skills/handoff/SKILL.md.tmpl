@@ -32,7 +32,7 @@ Checks and outcomes, revision or local state checked, remaining gaps
 Next proposed step
 ```
 
-{{ if and (has .profile (list "arch-desktop" "silverblue")) (not (get (index .profiles .profile) "work")) -}}
+{{ if not (get (index .profiles .profile) "work") -}}
 ## Personal projects
 
 Always return the brief in chat. For work material, sensitive content or a

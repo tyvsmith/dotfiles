@@ -1,4 +1,3 @@
-{{ if and (has .profile (list "arch-desktop" "silverblue")) (not (get (index .profiles .profile) "work")) -}}
 """Print the mapped checkout's bank, or read one exact checkpoint."""
 import http.client
 import json
@@ -51,4 +50,3 @@ if __name__ == '__main__':
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError,
             http.client.HTTPException):
         sys.exit('Checkpoint unavailable. Use the copyable brief.')
-{{ end -}}

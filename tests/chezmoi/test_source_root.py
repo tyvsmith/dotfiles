@@ -113,9 +113,9 @@ class SourceRootTest(unittest.TestCase):
                 self.assertIn('.config/fish/config.fish', targets)
                 skill = '.agents/skills/handoff/'
                 brief = targets[skill + 'SKILL.md']['contents']
-                personal = profile in ('arch-desktop', 'silverblue')
-                self.assertEqual('hindsight' in brief.lower(), personal)
-                self.assertEqual(skill + 'read_checkpoint.py' in targets, personal)
+                work = profile in ('macos-work', 'devpod', 'devpod-slim')
+                self.assertEqual('hindsight' in brief.lower(), not work)
+                self.assertEqual(skill + 'read_checkpoint.py' in targets, not work)
                 for name in INSTRUCTION_FILES:
                     self.assertEqual(targets[name]['type'], 'file')
                 self.assertIn('~/.agents/PROSE.md', targets['.agents/AGENTS.md']['contents'])
