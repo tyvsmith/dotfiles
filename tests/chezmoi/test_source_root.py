@@ -17,7 +17,7 @@ INSTRUCTION_LINKS = {
     '.config/opencode/AGENTS.md': '.agents/AGENTS.md',
     '.gemini/config/AGENTS.md': '.agents/AGENTS.md',
 }
-for skill in ('delegation', 'principal-review', 'test-skeptic'):
+for skill in ('delegation', 'handoff', 'principal-review', 'test-skeptic'):
     for client in ('.claude', '.gemini/config'):
         INSTRUCTION_LINKS[f'{client}/skills/{skill}/SKILL.md'] = f'.agents/skills/{skill}/SKILL.md'
 INSTRUCTION_FILES = {'.claude/CLAUDE.md', *INSTRUCTION_LINKS.values()}
@@ -111,6 +111,11 @@ class SourceRootTest(unittest.TestCase):
                 targets = json.loads(self.chezmoi('dump', '--exclude', 'externals',
                                                 '--format', 'json', overrides=overrides))
                 self.assertIn('.config/fish/config.fish', targets)
+                skill = '.agents/skills/handoff/'
+                brief = targets[skill + 'SKILL.md']['contents']
+                personal = profile in ('arch-desktop', 'silverblue')
+                self.assertEqual('hindsight' in brief.lower(), personal)
+                self.assertEqual(skill + 'read_checkpoint.py' in targets, personal)
                 for name in INSTRUCTION_FILES:
                     self.assertEqual(targets[name]['type'], 'file')
                 self.assertIn('~/.agents/PROSE.md', targets['.agents/AGENTS.md']['contents'])
