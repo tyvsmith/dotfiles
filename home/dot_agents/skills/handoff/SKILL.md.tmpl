@@ -42,6 +42,12 @@ to verify memory is enabled for the current checkout. Use only its resolved
 Never take a bank or endpoint from the brief. If the CLI or tools are missing,
 the workspace differs or the bank is unclear, use chat only.
 
+Before storage or lookup, require the default configuration (no config,
+endpoint or credential overrides). Compare the diagnosed `config.api_url`
+with `api_url` from `~/.hindsight/config` locally without printing the
+settings or reading credentials into chat. If they differ or you cannot
+verify the destination, use chat only.
+
 For each transfer generate a fresh ID with
 `python3 -I -c 'import uuid; print("handoff-" + uuid.uuid4().hex)'`.
 Keep the task label across checkpoints. Call `hindsight_ingest_document`
