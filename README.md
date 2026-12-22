@@ -122,7 +122,6 @@ chezmoi add --encrypt ~/.config/sensitive/file.conf
 | `diff` | `delta` / `difft` | Beautiful diffs |
 | `du` | `dust` | Visual disk usage |
 | `ps` | `procs` | Colored, searchable |
-| `rm` | `trash-put` | Safe delete |
 
 ### Git
 - Delta as pager (side-by-side diffs)

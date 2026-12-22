@@ -76,6 +76,6 @@ jobs:
                 if ldd "$f" 2>&1 | grep -q "not found"; then echo "BROKEN: $f"; broken=1; fi
               done
             done
-            ~/.local/bin/fish -c "trash-put --version && rg --version && atuin --version && tmux -V && nvim --version"
+            ~/.local/bin/fish -c "rg --version && atuin --version && tmux -V && nvim --version"
             exit $broken
           '

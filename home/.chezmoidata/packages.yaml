@@ -144,10 +144,6 @@ packages:
     desc: "Git pager with syntax highlighting"
     mise: "aqua:dandavison/delta"
 
-  trash-cli:
-    tags: [core]
-    desc: "Trash CLI (rm replacement, XDG trash spec)"
-
   choose:
     tags: [dev-extra]
     desc: "cut/awk replacement"

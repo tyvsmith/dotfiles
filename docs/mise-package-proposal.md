@@ -4,10 +4,11 @@
 
 The prototype now uses the pinned mise toolset on creation and restart. A restart runs `chezmoi init --apply`, which can reuse a stale checkout. After merge, run `chezmoi update` on persisted pods tracking main to fetch and apply the migration. Keep the existing release asset until the last Brew pod migrates. `devpod-slim` remains an alias. Both names render the same 33 tools. The branch removes snapshot restoration, release publication and Brew cleanup. It leaves installed Brew trees and remote release assets alone.
 
-Git, wget and tree depend on the image. Check those commands on a fresh pod. Both shells expand `rm` to `trash-put`. The pinned mise build cannot lock the source-only trash-cli release. The installer uses mise-managed uv to build trash-cli 0.26.9.29 outside the 33-tool lock unless a user or system copy already exists. This requires PyPI access and leaves transitive Python dependencies unpinned. Verify the Fish login path and work repository runtimes on an upgraded pod. Roll back to `de204bf` to restore the Brew path.
+Git, wget and tree depend on the image. Check those commands on a fresh pod. Verify the Fish login path and work repository runtimes on an upgraded pod. Roll back to `de204bf` to restore the Brew path.
 
-The installer links Fish before installing the remaining tools. The link follows mise’s `latest` directory. Each apply repairs a missing or broken link. If uv cannot install trash-cli, setup warns and continues. The `rm` shortcut will fail until `trash-put` is available.
+The installer links Fish before installing the remaining tools. The link follows mise’s `latest` directory. Each apply repairs a missing or broken link.
 
+- [ ] [Investigate recoverable alternatives to interactive rm](https://github.com/tyvsmith/dotfiles/issues/84). Fish and Bash now use native `rm`, which deletes files without moving them to the trash.
 - [x] Verify the Debian 12 install with a stale Brew Fish present, run the workflow’s tool checks and confirm that Fish loads the work profile
 - [x] Upgrade Fish from 4.9.3 to 4.10.0, prune the old version and verify login. Break the link and confirm a repeat apply repairs it
 - [ ] Run hosted CI and check a real work pod after migration and restart. The local container had the login shell preconfigured
