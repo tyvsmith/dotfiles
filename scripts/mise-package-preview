@@ -65,7 +65,7 @@ def render(profile, home):
     for prefix in ("10-dotfiles", "20-packages"):
         source = ROOT / "home/dot_config/mise/conf.d" / f"{prefix}.toml.tmpl"
         lines.append(template(source.read_text()))
-    if profile == "devpod-slim":
+    if profile in ("devpod", "devpod-slim"):
         shutil.copyfile(ROOT / "home/.chezmoitemplates/mise-packages.lock", home / "mise.lock")
     output = home / "mise.toml"
     output.write_text("\n".join(lines) + "\n")
@@ -84,7 +84,7 @@ def preview(home, profile, config):
         run("bootstrap", "packages", "apply", "--dry-run")
     if "tasks" in config:
         run("run", "--dry-run", "paru-exceptions")
-    if profile == "devpod-slim":
+    if profile in ("devpod", "devpod-slim"):
         run("install", "--locked", "--dry-run", *config["tools"])
 
 

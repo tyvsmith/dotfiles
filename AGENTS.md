@@ -68,8 +68,8 @@ Only the profile name lands in the chezmoi config (`[data] profile`). Templates 
 | `macos-work` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, ui, ui-extra | brew | yes | yes | | Work Mac — corporate dev + GUI (Time Machine) |
 | `arch-desktop` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, hardware, ui, ui-extra, gaming | pacman, flatpak, appimage | | yes | yes | Arch Linux desktop |
 | `debian-server` | core | apt | | | | Debian/Ubuntu server — CLI only |
-| `devpod` | core, dev, ai | brew | yes | no | | Work devpod — lean; toolchains from image/repo |
-| `devpod-slim` | core, dev, ai | mise | yes | no | | Work devpod — same tools as pinned mise binaries, no Linuxbrew |
+| `devpod` | core, dev, ai | mise | yes | no | | Work devpod with pinned mise tools and image or project runtimes |
+| `devpod-slim` | core, dev, ai | mise | yes | no | | Compatibility alias for devpod |
 | `silverblue` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, hardware, ui, ui-extra, gaming | brew, rpm_ostree, flatpak, appimage | | yes | | Silverblue/Bazzite immutable |
 
 **Package categories:**
@@ -114,7 +114,7 @@ Opt-in manager fields are present when available:
 
 Cascade order: `mise → brew → brew_cask → mas → pacman → apt → rpm_ostree → flatpak → appimage`. Each package goes to the first enabled manager that can handle it. `home/.chezmoitemplates/cascade-filter` owns that rule: called as `includeTemplate "cascade-filter" (dict "root" $ "manager" "pacman") | fromJson`, it returns the packages that land on one manager as `[{name, key, display, pkg}]`, and every install script is one `range` over that list. Homebrew taps come from the formulas and casks that actually land on brew. Each manager has its own `run_onchange_*` script with a profile guard that renders to `exit 0` when the manager is not enabled.
 
-**mise packages (`devpod-slim`):**
+**mise packages (`devpod` and `devpod-slim`):**
 Profiles with `mise: true` install every package that declares a `mise:` backend as a prebuilt release binary, with no Linuxbrew. `home/dot_config/mise/conf.d/20-packages.toml.tmpl` renders them at `"latest"`; `home/.chezmoitemplates/mise-packages.lock` (committed, generated) pins each to an exact version, URL, and sha256 per platform. chezmoi merges those pins into the machine's own `~/.config/mise/mise.lock` (`home/dot_config/mise/modify_mise.lock`): it adds missing tools and takes newer repo pins, keeps versions upgraded locally, and never touches or removes entries it does not manage (toolchains, `mise use -g`). The install script runs `mise install --locked` on the managed tools. Packages without a `mise:` field (git, wget, tree, socat) come from the devpod image.
 
 - Add or remove a package: edit `packages.yaml`, run `scripts/mise-lock`, commit both files.
@@ -154,7 +154,6 @@ Scripts use category-based numeric prefixes with gaps for future expansion:
 
 | Script | Description |
 |---|---|
-| `run_before_00-devpod-bootstrap.sh.tmpl` | Devpod-only: sets up the Linuxbrew directory layout (brew devpods) and restores the `~/.linuxbrew` snapshot before package installs |
 | `run_before_01-decrypt.sh.tmpl` | Ensures the age key exists (env/1Password/manual) before chezmoi decrypts; restic secrets are self-caching templates (`op-cached-secret` partial) |
 | `run_before_02-verify-prereqs.sh.tmpl` | Verifies profile prerequisites before configs apply (e.g. omarchy present when `de: hyprland-omarchy`) |
 | `run_before_03-setup-gitconfig.sh` | Creates `~/.gitconfig` with an `[include]` of the XDG git config before any file applies, so system/devpod defaults survive and other tools' `git config --global` writes land there, not in the managed XDG file |

@@ -87,7 +87,7 @@ Apply these rules in order:
      `.agents/skills/add-package/pkg-lookup flatpak` result's `name` field).
    - If only an AppImage exists from a GitHub release: set
      `appimage: <owner>/<repo>` and verify with `.agents/skills/add-package/pkg-lookup appimage`.
-6. **CLI tool for mise profiles (devpod-slim)**: if the tool publishes prebuilt
+6. **CLI tool for mise profiles (devpod and devpod-slim)**: if the tool publishes prebuilt
    Linux release binaries, set `mise: "aqua:<owner>/<repo>"` (check with
    `mise registry <name>`; fall back to `github:<owner>/<repo>`), then run
    `scripts/mise-lock` and commit the updated `home/.chezmoitemplates/mise-packages.lock`.

@@ -1,0 +1,78 @@
+name: Verify mise devpod
+
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.chezmoiroot'
+      - 'home/**'
+      - 'install.sh'
+      - 'scripts/**'
+      - '.github/workflows/devpod.yml'
+  pull_request:
+    paths:
+      - '.chezmoiroot'
+      - 'home/**'
+      - 'install.sh'
+      - 'scripts/**'
+      - '.github/workflows/devpod.yml'
+
+permissions:
+  contents: read
+
+env:
+  # Branch under test: the PR head for pull requests, else the pushed/dispatched ref.
+  DOTFILES_REF: ${{ github.head_ref || github.ref_name }}
+
+jobs:
+  devpod:
+    name: Verify devpod apply (debian:12)
+    # Fork PRs: their branch lives in the fork, which install.sh can't clone.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    container:
+      image: debian:12
+      options: --user root
+    steps:
+      - name: Install container prerequisites
+        run: |
+          set -eux
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y --no-install-recommends curl ca-certificates git sudo procps file locales
+          locale-gen en_US.UTF-8 || true
+          useradd -m -s /bin/bash builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          chmod 0440 /etc/sudoers.d/builder
+
+      - name: Apply dotfiles via install.sh (profile=devpod)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eux
+          sudo -u builder -H DOTFILES_REF="$DOTFILES_REF" MISE_GITHUB_TOKEN="$GITHUB_TOKEN" \
+            bash -lc 'cd ~ && curl -fsSL "https://raw.githubusercontent.com/tyvsmith/dotfiles/$DOTFILES_REF/install.sh" | bash -s -- --profile devpod --branch "$DOTFILES_REF"'
+
+      - name: Verify managed tools run
+        run: |
+          set -eux
+          sudo -u builder -H bash -lc '
+            set -euo pipefail
+            cd ~
+            tools=$(sed -n "s/^\"\([^\"]*\)\" = .*/\1/p" ~/.config/mise/conf.d/20-packages.toml)
+            broken=0
+            test -n "$tools"
+            dirs=$(~/.local/bin/mise bin-paths $tools)
+            test -n "$dirs"
+            for d in $dirs; do
+              for f in "$d"/*; do
+                [ -f "$f" ] && [ -x "$f" ] || continue
+                if ldd "$f" 2>&1 | grep -q "not found"; then echo "BROKEN: $f"; broken=1; fi
+              done
+            done
+            ~/.local/bin/fish -c "rg --version && atuin --version && tmux -V && nvim --version"
+            exit $broken
+          '

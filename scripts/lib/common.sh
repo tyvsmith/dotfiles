@@ -84,7 +84,7 @@ configure_fish_login_shell() {
   local fish_path="" p user
   user="$(whoami)"
 
-  for p in /opt/homebrew/bin/fish /usr/local/bin/fish \
+  for p in "${1:-}" /opt/homebrew/bin/fish /usr/local/bin/fish \
            /home/linuxbrew/.linuxbrew/bin/fish "$HOME/.linuxbrew/bin/fish" \
            "$HOME/.local/bin/fish" /usr/bin/fish; do
     if [[ -x "$p" ]]; then

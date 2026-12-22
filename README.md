@@ -48,8 +48,8 @@ Each profile fully specifies a machine setup: category tags, package managers, w
 | `macos-work` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, ui, ui-extra | brew | | yes | yes | | Work Mac — full dev setup with corporate config |
 | `arch-desktop` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, hardware, ui, ui-extra, gaming | pacman, flatpak, appimage | | | yes | yes | Arch Linux desktop — full setup with paru + flatpak |
 | `debian-server` | core | apt | | | | | Debian/Ubuntu server — CLI tools only |
-| `devpod` | core, dev, ai | brew | yes | yes | | | Work devpod (Debian) — lean CLI + dev tools via Linuxbrew; toolchains come from the image/repo |
-| `devpod-slim` | core, dev, ai | mise | yes | yes | | | Work devpod (Debian) — same tools as devpod, as mise-pinned release binaries (no Linuxbrew) |
+| `devpod` | core, dev, ai | mise | yes | yes | | | Work devpod with pinned mise tools and image or project runtimes |
+| `devpod-slim` | core, dev, ai | mise | yes | yes | | | Compatibility alias for devpod |
 | `silverblue` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, hardware, ui, ui-extra, gaming | brew, rpm-ostree, flatpak, appimage | | | yes | | Fedora Silverblue/Bazzite — immutable desktop |
 
 Package categories behind each tag are described in `AGENTS.md`.

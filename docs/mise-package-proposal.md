@@ -1,5 +1,15 @@
 # Keep native installers and use mise for tools
 
+## Devpod decision
+
+The prototype now uses the pinned mise toolset on creation and restart. Existing `--profile devpod` callers switch on their next apply. `devpod-slim` remains an alias. Both names render the same 33 tools. The branch removes snapshot restoration, release publication and Brew cleanup. It leaves installed Brew trees and remote release assets alone.
+
+Git, wget and tree depend on the image. Check those commands and `trash-put` on a fresh pod. The old formula list supplied trash-cli. Without it, the Fish `rm` abbreviation expands to a missing command. Verify the Fish login path and work repository runtimes on an upgraded pod. Roll back to `de204bf` to restore the Brew path.
+
+## Original comparison at de204bf
+
+The findings below describe the earlier five-profile experiment. The new devpod intentionally differs from that baseline.
+
 Keep the [catalog](../home/.chezmoidata/packages.yaml) and [profile gates](../home/.chezmoitemplates/cascade-filter). Keep paru, Brew Bundle and the apt availability check. Keep Flatpak support. Use mise for desktop runtimes, slim binaries and any persistent language CLI we choose to move.
 
 A single mise command would still need repository setup, a separate paru path, apt filtering and a bootstrap binary. It would also change who installs Mac apps and populates the Linuxbrew cache. The [preview](../scripts/mise-package-preview) measures that tradeoff without switching live installers.
@@ -49,7 +59,7 @@ Tested Linux x64 [2026.12.11](https://github.com/jdx/mise/releases/tag/v2026.12.
 
 ## Reproduce
 
-Run from the checkout with Python 3.11+, chezmoi and mise. Use a fresh temporary parent outside other mise projects. The preview uses a separate HOME, reads host package state and may fetch metadata. It never invokes a real install. Mac entries require a Mac for a useful status. Put the pinned binary first on PATH for slim.
+To reproduce the 276-row comparison, use revision `de204bf`. Run from the checkout with Python 3.11+, chezmoi and mise. Use a fresh temporary parent outside other mise projects. The preview uses a separate HOME, reads host package state and may fetch metadata. It never invokes a real install. Mac entries require a Mac for a useful status. Put the pinned binary first on PATH for slim.
 
 ```bash
 set -eu

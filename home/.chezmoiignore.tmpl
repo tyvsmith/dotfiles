@@ -36,11 +36,6 @@
 .devpod/**
 {{ end }}
 
-{{ if not (and (get $p "devpod") (get $p "brew")) }}
-# Linuxbrew snapshot restore — only brew-based devpods (devpod-slim uses mise)
-.local/bin/devpod-linuxbrew-fetch
-{{ end }}
-
 {{ if not (get $p "mise") }}
 # mise package lockfile — only profiles that install packages via mise
 .config/mise/mise.lock

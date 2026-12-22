@@ -154,12 +154,10 @@ class SourceRootTest(unittest.TestCase):
                             subprocess.run(['bash', '-eu', '-c', line], check=True,
                                            env=os.environ | {
                                                'CHEZMOI_SOURCE_DIR': str(self.source / 'home')})
-                if profile == 'devpod':
-                    bootstrap = targets['00-devpod-bootstrap.sh']['contents']
-                    fetch = next(line for line in bootstrap.splitlines() if line.startswith('FETCH='))
-                    subprocess.run(['bash', '-eu', '-c', fetch + '\ntest -f "$FETCH"'],
-                                   check=True, env=os.environ | {
-                                       'CHEZMOI_SOURCE_DIR': str(self.source / 'home')})
+                if profile in ('devpod', 'devpod-slim'):
+                    self.assertIn('.config/mise/mise.lock', targets)
+                    self.assertIn('fish-shell/fish', targets['.config/mise/conf.d/20-packages.toml']['contents'])
+                    self.assertNotIn('brew bundle', targets['10-install-packages-homebrew.sh']['contents'])
 
     def test_instruction_migration(self):
         self.chezmoi('init')

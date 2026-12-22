@@ -8,7 +8,7 @@
 # Usage:
 #   scripts/mise-lock                  # lock new/removed packages, keep pins
 #   scripts/mise-lock --bump           # re-resolve every "latest" (upgrade)
-#   scripts/mise-lock --bump <profile> # profile defaults to devpod-slim
+#   scripts/mise-lock --bump <profile> # profile defaults to devpod
 #   scripts/mise-lock --force-overwrite
 #       On a mise-profile machine: replace ~/.config/mise/mise.lock with the
 #       repo lock (dropping stale entries), then reinstall managed packages.
@@ -23,7 +23,7 @@ set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 # Fallback for plain shells on devpods, where chezmoi and mise live here.
 PATH="$PATH:$HOME/.local/bin"
-profile="devpod-slim"
+profile="devpod"
 bump=()
 overwrite=0
 for arg in "$@"; do

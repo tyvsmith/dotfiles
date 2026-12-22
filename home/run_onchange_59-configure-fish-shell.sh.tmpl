@@ -1,7 +1,7 @@
+{{- if not (get (index .profiles .profile) "devpod") -}}
 #!/usr/bin/env bash
 # Configure fish as login shell after package managers install it.
-# Runs once per content change; the devpod-only run_after_90 re-runs the same
-# step on every apply. Both call configure_fish_login_shell in common.sh.
+# Devpods register on every apply in run_after_90.
 
 set -euo pipefail
 
@@ -9,3 +9,4 @@ set -euo pipefail
 source "${CHEZMOI_SOURCE_DIR:-$(chezmoi source-path)}/../scripts/lib/common.sh"
 
 configure_fish_login_shell
+{{ end -}}

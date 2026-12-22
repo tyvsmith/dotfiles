@@ -54,21 +54,17 @@ profiles:
     tags: [core]
     apt: true
 
-  devpod:
-    desc: "Work devpod (Debian) — lean CLI + dev tools via Linuxbrew; toolchains come from the image/repo"
-    tags: [core, dev, ai]
-    devpod: true
-    work: true
-    brew: true
-    decrypt: false
-
-  devpod-slim:
-    desc: "Work devpod (Debian) — same tools as devpod, as mise-pinned release binaries (no Linuxbrew)"
+  devpod: &devpod
+    desc: "Work devpod (Debian) with pinned mise tools and project runtimes"
     tags: [core, dev, ai]
     devpod: true
     work: true
     mise: true
     decrypt: false
+
+  devpod-slim:
+    <<: *devpod
+    desc: "Compatibility alias for devpod"
 
   # --- Immutable Fedora ---
   silverblue:

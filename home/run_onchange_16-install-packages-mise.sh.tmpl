@@ -54,11 +54,10 @@ log "Running mise install --locked (${#tools[@]} tools)..."
 mise install --locked --yes "${tools[@]}"
 
 # Login shell needs a stable path; mise's install dir is versioned.
-fish_bin="$(mise which fish 2>/dev/null || true)"
-if [[ -n "$fish_bin" ]]; then
-    ln -sfn "$fish_bin" "$BIN_DIR/fish"
-    log "Linked $BIN_DIR/fish -> $fish_bin"
-fi
+fish_bin="$(mise which fish)"
+[[ -x "$fish_bin" ]] || fail "mise did not install an executable Fish"
+ln -sfn "$fish_bin" "$BIN_DIR/fish"
+log "Linked $BIN_DIR/fish -> $fish_bin"
 
 # Upstream gnu builds can require a newer glibc than the image ships (atuin,
 # yazi, tree-sitter did); ldd reports any missing symbol version. Warn rather
