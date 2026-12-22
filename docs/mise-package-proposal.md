@@ -1,10 +1,10 @@
 # Package management with mise
 
-Chezmoi renders the selected profile. [One hook](../home/run_onchange_25-install-packages.sh.tmpl) runs mise after the Arch repository hook and before Fish setup. Changes to the rendered config or Linux lock trigger a new install. The hook uses an existing compatible mise or installs v2026.12.11 in `~/.local/bin`.
+Chezmoi renders the selected profile. [One hook](../home/run_onchange_25-install-packages.sh.tmpl) runs mise after the Arch repository hook and before Fish setup. Changes to the rendered config or Linux lock trigger a new install. An unchanged apply skips the hook, including the mise check. The hook uses an existing compatible mise or installs v2026.12.11 in `~/.local/bin`.
 
 ## Where to edit
 
-- [Native packages](../home/dot_config/mise/dotfiles/config.toml.tmpl) use [mise bootstrap packages](https://mise.jdx.dev/bootstrap/packages/). Shared desktop names appear once. Add platform exceptions under their manager prefix.
+- [Native packages](../home/dot_config/mise/dotfiles/config.toml.tmpl) use [mise bootstrap packages](https://mise.jdx.dev/bootstrap/packages/). Add a quoted name to a group. `$cli` selects pacman or Brew, and `$apps` selects pacman or Brew casks. Keep different names in the Arch and Mac sections. Use an explicit `aur:` key for AUR packages because mise chooses a manager before checking repository contents.
 - [Tools](../home/dot_config/mise/conf.d/20-packages.toml.tmpl) appear in both provisioning and normal shells. Use `npm:` for persistent Node CLIs and `pipx:` for Python CLIs. Keep project dependencies in their own projects.
 - The hook sets `MISE_CONFIG_DIR` only while installing. Personal global config, the user's lockfile and project runtimes stay separate. No merge, automatic pruning or uninstall runs.
 
