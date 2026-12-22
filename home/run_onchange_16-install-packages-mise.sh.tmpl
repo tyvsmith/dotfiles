@@ -50,20 +50,18 @@ export PATH="$BIN_DIR:$PATH"
 cd "$HOME"
 mapfile -t tools < <(sed -n 's/^"\([^"]*\)" = .*/\1/p' "$HOME/.config/mise/conf.d/20-packages.toml")
 (( ${#tools[@]} )) || fail "no tools found in ~/.config/mise/conf.d/20-packages.toml"
+# Leave a usable shell even if another tool fails its checksum.
+mise install --locked --yes github:fish-shell/fish-shell
+link_devpod_fish
 log "Running mise install --locked (${#tools[@]} tools)..."
 mise install --locked --yes "${tools[@]}"
-
-# Login shell needs a stable path; mise's install dir is versioned.
-fish_bin="$(mise which fish)"
-[[ -x "$fish_bin" ]] || fail "mise did not install an executable Fish"
-ln -sfn "$fish_bin" "$BIN_DIR/fish"
-log "Linked $BIN_DIR/fish -> $fish_bin"
 
 # Both shells expand rm to trash-put. mise locked installs need wheels,
 # but trash-cli ships only source. Keep a user-installed copy if present.
 if [[ ! -x "$BIN_DIR/trash-put" && ! -x /usr/bin/trash-put ]]; then
-    uv_bin="$(mise which uv)"
-    UV_TOOL_BIN_DIR="$BIN_DIR" "$uv_bin" tool install 'trash-cli==0.26.9.29'
+    if ! UV_TOOL_BIN_DIR="$BIN_DIR" "$(mise which uv)" tool install 'trash-cli==0.26.9.29'; then
+        warn "trash-put unavailable. The rm abbreviation will fail until trash-cli is installed."
+    fi
 fi
 
 # Upstream gnu builds can require a newer glibc than the image ships (atuin,

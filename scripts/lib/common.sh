@@ -72,6 +72,15 @@ ensure_brew_in_path() {
   fi
 }
 
+# Follow mise upgrades even after prune removes the original Fish version.
+link_devpod_fish() {
+  local install latest
+  install="$(cd "$HOME" && "$HOME/.local/bin/mise" where github:fish-shell/fish-shell)"
+  latest="${install%/*}/latest/fish"
+  [[ -x "$latest" ]] || fail "Missing mise Fish at $latest"
+  ln -sfn "$latest" "$HOME/.local/bin/fish"
+}
+
 # Register fish in /etc/shells and make it the login shell.
 # Two callers: run_onchange_59-configure-fish-shell runs once per content
 # change on every machine, after the package managers have installed fish;

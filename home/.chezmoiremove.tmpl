@@ -1,0 +1,5 @@
+.config/scopebuddy/games/silent-hill-f.conf
+
+{{ if get (index .profiles .profile) "devpod" -}}
+.local/bin/devpod-linuxbrew-fetch
+{{ end -}}

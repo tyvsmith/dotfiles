@@ -62,7 +62,7 @@ jobs:
         run: |
           set -eux
           test "$(getent passwd builder | cut -d: -f7)" = /home/builder/.local/bin/fish
-          sudo -u builder -H bash -lc '
+          sudo -u builder -H bash -c '
             set -euo pipefail
             cd ~
             tools=$(sed -n "s/^\"\([^\"]*\)\" = .*/\1/p" ~/.config/mise/conf.d/20-packages.toml)

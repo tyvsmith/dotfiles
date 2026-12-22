@@ -52,7 +52,7 @@ DOTFILES_PROFILE=arch-desktop chezmoi init
 Each profile (defined in `home/.chezmoidata/profiles.yaml`) fully specifies:
 - **`tags`**: list of category tags (`core`, `core-extra`, `container`, `dev`, `dev-extra`, `dev-toolchains`, `ai`, `experiment`, `hardware`, `ui`, `ui-extra`, `gaming`)
 - **Package managers**: `mise`, `brew`, `pacman`, `apt`, `rpm_ostree`, `flatpak`, `appimage`
-- **`devpod`**: Uber devpod — runs the devpod bootstrap and login-shell scripts
+- **`devpod`**: Uber devpod — registers mise Fish as the login shell on every apply
 - **`work`**: work machine (system SSH agent, corporate configs)
 - **`decrypt`**: enable age decryption of private configs
 - **`backup`**: personal machine — install the restic stack and schedule backups (default off; servers/containers/Macs stay off, Macs use Time Machine)

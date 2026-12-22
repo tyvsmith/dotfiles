@@ -37,7 +37,7 @@ function __cached_replay --description 'Replay a bash script with mtime-based ca
 
     # Run replay in a clean fish subprocess with minimal env.
     # Emit set -gx for every exported var that replay introduced.
-    set -l fish_bin (command -s fish)
+    set -l fish_bin (status fish-path)
     env -i HOME=$HOME USER=$USER $fish_bin --no-config -c '
         source '$HOME'/.config/fish/functions/replay.fish
         replay "'$cmd'"
