@@ -23,6 +23,7 @@
 #
 #   brew:       (absent)          # Homebrew formula name or false
 #   pacman:     (absent)          # Arch/AUR package name or false (paru handles both repos and AUR)
+#   arch_source: repo            # prototype routing override: aur or local
 #   apt:        (absent)          # apt package name or false
 #
 # Brew modifier fields:
@@ -265,6 +266,7 @@ packages:
     backup: true
 
   resticprofile:
+    arch_source: aur
     tags: [core]
     desc: "Configuration profiles and scheduler for restic"
     os: linux
@@ -410,6 +412,7 @@ packages:
     apt: false
 
   hindsight-cli:
+    arch_source: aur
     tags: [ai]
     desc: "Hindsight CLI for memory and checkpoint management"
     work: false
@@ -458,6 +461,7 @@ packages:
 
   # --- Hyprland-related additions not shipped by omarchy itself ---
   selkies:
+    arch_source: local
     tags: [ui]
     desc: "Remote screen session accessible in a browser"
     os: linux
@@ -540,6 +544,7 @@ packages:
   # Extended UI — Development
   # ===========================================================================
   jetbrains-toolbox:
+    arch_source: aur
     tags: [ui-extra]
     desc: "JetBrains IDE manager"
     brew_cask: true
@@ -567,6 +572,7 @@ packages:
     work: false
 
   beeper:
+    arch_source: aur
     tags: [ui-extra]
     desc: "Unified messaging"
     brew_cask: true
