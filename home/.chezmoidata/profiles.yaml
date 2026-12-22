@@ -44,11 +44,11 @@ profiles:
 
   # --- Debian/Ubuntu ---
   debian-server:
-    desc: "Debian/Ubuntu server — apt and pinned mise CLIs"
+    desc: "Debian/Ubuntu server — apt and mise CLIs"
     tags: [core]
 
   devpod: &devpod
-    desc: "Work devpod (Debian) with pinned mise tools and project runtimes"
+    desc: "Work devpod (Debian) with a mise seed and project runtimes"
     tags: [core, dev, ai]
     devpod: true
     work: true

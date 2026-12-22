@@ -5,7 +5,7 @@ lockfile_version = 2
 [[tools."aqua:BurntSushi/ripgrep"]]
 version = "15.2.0"
 backend = "aqua:BurntSushi/ripgrep"
-specifiers = ["15.2.0"]
+specifiers = ["latest"]
 
 [tools."aqua:BurntSushi/ripgrep"."platforms.linux-arm64"]
 checksum = "sha256:a740b91c82eaf9914cfedd353572f2791cbe0162c84101ee0951058f4dcbc90d"
@@ -20,7 +20,7 @@ url_api = "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/47812
 [[tools."aqua:Wilfred/difftastic"]]
 version = "0.71.0"
 backend = "aqua:Wilfred/difftastic"
-specifiers = ["0.71.0"]
+specifiers = ["latest"]
 
 [tools."aqua:Wilfred/difftastic"."platforms.linux-arm64"]
 checksum = "sha256:5f046098b36ff985d0f99fec6f22cf74961db60386ff9d40df39fd99660aae2c"
@@ -35,7 +35,7 @@ url_api = "https://api.github.com/repos/Wilfred/difftastic/releases/assets/57353
 [[tools."aqua:ajeetdsouza/zoxide"]]
 version = "0.10.0"
 backend = "aqua:ajeetdsouza/zoxide"
-specifiers = ["0.10.0"]
+specifiers = ["latest"]
 
 [tools."aqua:ajeetdsouza/zoxide"."platforms.linux-arm64"]
 checksum = "sha256:f1f16c5d6298d63dee467eedea1cdcd8490e43e493bea43acd416dc9033ef641"
@@ -50,7 +50,7 @@ url_api = "https://api.github.com/repos/ajeetdsouza/zoxide/releases/assets/46631
 [[tools."aqua:aristocratos/btop"]]
 version = "1.4.7"
 backend = "aqua:aristocratos/btop"
-specifiers = ["1.4.7"]
+specifiers = ["latest"]
 
 [tools."aqua:aristocratos/btop"."platforms.linux-arm64"]
 checksum = "sha256:6270de0ef4c84cf0eea61cb148b3ad9ae91a11e9c3309867ffc6b3751024c252"
@@ -65,7 +65,7 @@ url_api = "https://api.github.com/repos/aristocratos/btop/releases/assets/409963
 [[tools."aqua:astral-sh/uv"]]
 version = "0.13.4"
 backend = "aqua:astral-sh/uv"
-specifiers = ["0.13.4"]
+specifiers = ["latest"]
 
 [tools."aqua:astral-sh/uv"."platforms.linux-arm64"]
 checksum = "sha256:1ae72b4718729e2ccc4f1ae2c6d1e531ca8467800e0546e9130b3886023a60ab"
@@ -82,7 +82,7 @@ provenance = "github-attestations"
 [[tools."aqua:bootandy/dust"]]
 version = "1.2.6"
 backend = "aqua:bootandy/dust"
-specifiers = ["1.2.6"]
+specifiers = ["latest"]
 
 [tools."aqua:bootandy/dust"."platforms.linux-arm64"]
 checksum = "sha256:ec6a63bc275a33000443d444fd5424e56745aa995bc88e1080cd951e5e9e5cbf"
@@ -97,7 +97,7 @@ url_api = "https://api.github.com/repos/bootandy/dust/releases/assets/568852367"
 [[tools."aqua:chmln/sd"]]
 version = "1.1.0"
 backend = "aqua:chmln/sd"
-specifiers = ["1.1.0"]
+specifiers = ["latest"]
 
 [tools."aqua:chmln/sd"."platforms.linux-arm64"]
 checksum = "sha256:ec8c93c0533ff21f4851d11566808d4082544baf063d9b96ea77c27e98b7cd99"
@@ -112,7 +112,7 @@ url_api = "https://api.github.com/repos/chmln/sd/releases/assets/362325296"
 [[tools."aqua:cli/cli"]]
 version = "2.101.0"
 backend = "aqua:cli/cli"
-specifiers = ["2.101.0"]
+specifiers = ["latest"]
 
 [tools."aqua:cli/cli"."platforms.linux-arm64"]
 checksum = "sha256:b57e8063f18862647c9d22727c32e9da1b963f8bf9db648fe123a6975695640f"
@@ -129,7 +129,7 @@ provenance = "github-attestations"
 [[tools."aqua:dandavison/delta"]]
 version = "0.19.2"
 backend = "aqua:dandavison/delta"
-specifiers = ["0.19.2"]
+specifiers = ["latest"]
 
 [tools."aqua:dandavison/delta"."platforms.linux-arm64"]
 checksum = "sha256:0bfce159a5cddd5feb3d6db4a616d883ff51253ce08ac7ec11cb1d208cfaab9e"
@@ -144,7 +144,7 @@ url_api = "https://api.github.com/repos/dandavison/delta/releases/assets/3836620
 [[tools."aqua:direnv/direnv"]]
 version = "2.37.1"
 backend = "aqua:direnv/direnv"
-specifiers = ["2.37.1"]
+specifiers = ["latest"]
 
 [tools."aqua:direnv/direnv"."platforms.linux-arm64"]
 checksum = "sha256:2a9cef8d73521d6a3ec3f2871c4b747b8c4cc038628c1b57a7efa42b393a2d82"
@@ -159,7 +159,7 @@ url_api = "https://api.github.com/repos/direnv/direnv/releases/assets/274610548"
 [[tools."aqua:ducaale/xh"]]
 version = "0.26.2"
 backend = "aqua:ducaale/xh"
-specifiers = ["0.26.2"]
+specifiers = ["latest"]
 
 [tools."aqua:ducaale/xh"."platforms.linux-arm64"]
 checksum = "sha256:3a44900a8ac53f614aa0cd1d2e54ecf4e93584384c1ad091aa18d7992686d7eb"
@@ -174,7 +174,7 @@ url_api = "https://api.github.com/repos/ducaale/xh/releases/assets/490410371"
 [[tools."aqua:eza-community/eza"]]
 version = "0.23.5"
 backend = "aqua:eza-community/eza"
-specifiers = ["0.23.5"]
+specifiers = ["latest"]
 
 [tools."aqua:eza-community/eza"."platforms.linux-arm64"]
 checksum = "sha256:40b87ae8628aa2ff0f0d2dc24ab52f689631366385c3da630bae745671fd71ec"
@@ -189,7 +189,7 @@ url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228
 [[tools."aqua:git-lfs/git-lfs"]]
 version = "3.8.0"
 backend = "aqua:git-lfs/git-lfs"
-specifiers = ["3.8.0"]
+specifiers = ["latest"]
 
 [tools."aqua:git-lfs/git-lfs"."platforms.linux-arm64"]
 checksum = "sha256:ac9c8efac980bb0505ead384d087e2acb6486fd8498691a2165fa174ec6118c2"
@@ -204,7 +204,7 @@ url_api = "https://api.github.com/repos/git-lfs/git-lfs/releases/assets/53299373
 [[tools."aqua:herdrdev/herdr"]]
 version = "0.9.1"
 backend = "aqua:herdrdev/herdr"
-specifiers = ["0.9.1"]
+specifiers = ["latest"]
 
 [tools."aqua:herdrdev/herdr"."platforms.linux-arm64"]
 checksum = "sha256:f4ccf4de745f2cb9a39a983e9ba3703dad50ec2a58dea83026ceab721bbd8d9e"
@@ -219,7 +219,7 @@ url_api = "https://api.github.com/repos/herdrdev/herdr/releases/assets/568559679
 [[tools."aqua:jdx/usage"]]
 version = "6.11.1"
 backend = "aqua:jdx/usage"
-specifiers = ["6.11.1"]
+specifiers = ["latest"]
 
 [tools."aqua:jdx/usage"."platforms.linux-arm64"]
 checksum = "sha256:90622145566409da24d282190ad17cc786c85d498d751543824ab62931705018"
@@ -234,7 +234,7 @@ url_api = "https://api.github.com/repos/jdx/usage/releases/assets/584024165"
 [[tools."aqua:jesseduffield/lazygit"]]
 version = "0.65.1"
 backend = "aqua:jesseduffield/lazygit"
-specifiers = ["0.65.1"]
+specifiers = ["latest"]
 
 [tools."aqua:jesseduffield/lazygit"."platforms.linux-arm64"]
 checksum = "sha256:49abecdf6adf4f2dfdb11bf7b9bfada267ea523612ed809d1c6d87f6c04000a7"
@@ -249,7 +249,7 @@ url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/56
 [[tools."aqua:jqlang/jq"]]
 version = "1.8.2"
 backend = "aqua:jqlang/jq"
-specifiers = ["1.8.2"]
+specifiers = ["latest"]
 
 [tools."aqua:jqlang/jq"."platforms.linux-arm64"]
 checksum = "sha256:8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309"
@@ -266,7 +266,7 @@ provenance = "github-attestations"
 [[tools."aqua:junegunn/fzf"]]
 version = "0.74.4"
 backend = "aqua:junegunn/fzf"
-specifiers = ["0.74.4"]
+specifiers = ["latest"]
 
 [tools."aqua:junegunn/fzf"."platforms.linux-arm64"]
 checksum = "sha256:5d673b849f494f0d64ec471d8640b153ca8849e3846a31da17abdcfce8df6b46"
@@ -281,7 +281,7 @@ url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/558287768"
 [[tools."aqua:koalaman/shellcheck"]]
 version = "0.11.0"
 backend = "aqua:koalaman/shellcheck"
-specifiers = ["0.11.0"]
+specifiers = ["latest"]
 
 [tools."aqua:koalaman/shellcheck"."platforms.linux-arm64"]
 checksum = "sha256:12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588"
@@ -296,7 +296,7 @@ url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/2790
 [[tools."aqua:mikefarah/yq"]]
 version = "4.53.6"
 backend = "aqua:mikefarah/yq"
-specifiers = ["4.53.6"]
+specifiers = ["latest"]
 
 [tools."aqua:mikefarah/yq"."platforms.linux-arm64"]
 checksum = "sha256:88a1016bc1d657375a35864e4f44b6f333df8ff97b559f51bba0adcb2169df09"
@@ -313,7 +313,7 @@ provenance = "cosign"
 [[tools."aqua:muesli/duf"]]
 version = "0.9.1"
 backend = "aqua:muesli/duf"
-specifiers = ["0.9.1"]
+specifiers = ["latest"]
 
 [tools."aqua:muesli/duf"."platforms.linux-arm64"]
 checksum = "sha256:22ea0ad29f6610bf443aa351e600de97e47a9b380ef58316606a84bb8f595216"
@@ -328,7 +328,7 @@ url_api = "https://api.github.com/repos/muesli/duf/releases/assets/291083805"
 [[tools."aqua:neovim/neovim"]]
 version = "0.12.5"
 backend = "aqua:neovim/neovim"
-specifiers = ["0.12.5"]
+specifiers = ["latest"]
 
 [tools."aqua:neovim/neovim"."platforms.linux-arm64"]
 checksum = "sha256:1aa5ca085249580ae0f91eb14f27ec0919773ff2d99a163d03f3d6c21ac29725"
@@ -343,7 +343,7 @@ url_api = "https://api.github.com/repos/neovim/neovim/releases/assets/526503737"
 [[tools."aqua:sharkdp/bat"]]
 version = "0.26.1"
 backend = "aqua:sharkdp/bat"
-specifiers = ["0.26.1"]
+specifiers = ["0.26"]
 
 [tools."aqua:sharkdp/bat"."platforms.linux-arm64"]
 checksum = "sha256:422eb73e11c854fddd99f5ca8461c2f1d6e6dce0a2a8c3d5daade5ffcb6564aa"
@@ -358,7 +358,7 @@ url_api = "https://api.github.com/repos/sharkdp/bat/releases/assets/323549181"
 [[tools."aqua:sharkdp/fd"]]
 version = "10.5.0"
 backend = "aqua:sharkdp/fd"
-specifiers = ["10.5.0"]
+specifiers = ["latest"]
 
 [tools."aqua:sharkdp/fd"."platforms.linux-arm64"]
 checksum = "sha256:c0ee43802e3313a317c5af2f4eabd6ba13eeedd595af9775f05e18a13ac4f52c"
@@ -373,7 +373,7 @@ url_api = "https://api.github.com/repos/sharkdp/fd/releases/assets/530481615"
 [[tools."aqua:starship/starship"]]
 version = "1.26.0"
 backend = "aqua:starship/starship"
-specifiers = ["1.26.0"]
+specifiers = ["latest"]
 
 [tools."aqua:starship/starship"."platforms.linux-arm64"]
 checksum = "sha256:dc30189378d2f2e287384e8a692d3f95ad1df64cf0e8c36aa9201516028aed6b"
@@ -388,7 +388,7 @@ url_api = "https://api.github.com/repos/starship/starship/releases/assets/460374
 [[tools."aqua:tealdeer-rs/tealdeer"]]
 version = "1.9.0"
 backend = "aqua:tealdeer-rs/tealdeer"
-specifiers = ["1.9.0"]
+specifiers = ["latest"]
 
 [tools."aqua:tealdeer-rs/tealdeer"."platforms.linux-arm64"]
 checksum = "sha256:a748f181c00933980cb850f4a24199c45900fc523787f6c524232a6bfc66b895"
@@ -403,7 +403,7 @@ url_api = "https://api.github.com/repos/tealdeer-rs/tealdeer/releases/assets/527
 [[tools."aqua:tmux/tmux-builds"]]
 version = "3.7c"
 backend = "aqua:tmux/tmux-builds"
-specifiers = ["3.7c"]
+specifiers = ["latest"]
 
 [tools."aqua:tmux/tmux-builds"."platforms.linux-arm64"]
 checksum = "sha256:29dcb978da2a4b0cf6790f9e004865dac239a3ba03bbf776dddacce23d03831b"
@@ -418,7 +418,7 @@ url_api = "https://api.github.com/repos/tmux/tmux-builds/releases/assets/5287348
 [[tools."aqua:tree-sitter/tree-sitter"]]
 version = "0.25.10"
 backend = "aqua:tree-sitter/tree-sitter"
-specifiers = ["0.25.10"]
+specifiers = ["0.25"]
 
 [tools."aqua:tree-sitter/tree-sitter"."platforms.linux-arm64"]
 checksum = "sha256:07fbff8ae0eeb0d3e496e14fc1a30dcc730cc2c97d70e601e5357f2e51958af5"
@@ -433,7 +433,7 @@ url_api = "https://api.github.com/repos/tree-sitter/tree-sitter/releases/assets/
 [[tools."aqua:twpayne/chezmoi"]]
 version = "2.72.2"
 backend = "aqua:twpayne/chezmoi"
-specifiers = ["2.72.2"]
+specifiers = ["latest"]
 
 [tools."aqua:twpayne/chezmoi"."platforms.linux-arm64"]
 checksum = "sha256:499925fd10804b7c1a5dc4b4a275c8935261d02a4be0c18bbd41b7747810de67"
@@ -450,7 +450,7 @@ provenance = "cosign"
 [[tools."github:atuinsh/atuin"]]
 version = "18.23.0"
 backend = "github:atuinsh/atuin"
-specifiers = ["18.23.0"]
+specifiers = ["latest"]
 
 [tools."github:atuinsh/atuin".options]
 matching = "musl"
@@ -470,7 +470,7 @@ provenance = "github-attestations"
 [[tools."github:dalance/procs"]]
 version = "0.14.12"
 backend = "github:dalance/procs"
-specifiers = ["0.14.12"]
+specifiers = ["latest"]
 
 [tools."github:dalance/procs"."platforms.linux-arm64"]
 checksum = "sha256:74b4f82acc6fe553cbd5af20ba0baac420b42bef9bb0cbb38fef14b8317d9f91"
@@ -485,7 +485,7 @@ url_api = "https://api.github.com/repos/dalance/procs/releases/assets/457525859"
 [[tools."github:fish-shell/fish-shell"]]
 version = "4.9.3"
 backend = "github:fish-shell/fish-shell"
-specifiers = ["4.9.3"]
+specifiers = ["latest"]
 
 [tools."github:fish-shell/fish-shell"."platforms.linux-arm64"]
 checksum = "sha256:57349f0111728c64b703a84e611aa97ff4d1fa8466385d64e67bd5bc3ffa49fc"
@@ -500,7 +500,7 @@ url_api = "https://api.github.com/repos/fish-shell/fish-shell/releases/assets/55
 [[tools."github:sxyazi/yazi"]]
 version = "26.9.1"
 backend = "github:sxyazi/yazi"
-specifiers = ["26.9.1"]
+specifiers = ["latest"]
 
 [tools."github:sxyazi/yazi".options]
 matching = "musl"

@@ -32,7 +32,7 @@ ensure_brew_in_path() {
 # Follow mise upgrades even after prune removes the original Fish version.
 link_devpod_fish() {
   local install latest
-  install="$(MISE_CONFIG_DIR="$HOME/.config/mise/dotfiles" mise -C / where github:fish-shell/fish-shell)"
+  install="$(mise -C / where github:fish-shell/fish-shell)"
   latest="${install%/*}/latest/fish"
   [[ -x "$latest" ]] || fail "Missing mise Fish at $latest"
   ln -sfn "$latest" "$HOME/.local/bin/fish"

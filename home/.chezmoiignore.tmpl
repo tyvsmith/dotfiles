@@ -17,7 +17,7 @@
 .hindsight
 .hindsight/**
 .omp/agent/extensions/hindsight.ts
-.config/mise/conf.d/30-tasks.toml
+.config/mise/conf.d/50-tasks.toml
 {{ end }}
 
 {{ if not (get $p "backup") }}
@@ -36,8 +36,8 @@
 .devpod/**
 {{ end }}
 
-{{ if not (or (get $p "devpod") (eq .profile "debian-server")) }}
-.config/mise/dotfiles/mise.lock
+{{ if not (get $p "devpod") }}
+.config/mise/mise.lock
 {{ end }}
 
 {{ if ne .chezmoi.os "darwin" }}

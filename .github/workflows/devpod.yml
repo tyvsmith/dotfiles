@@ -58,6 +58,17 @@ jobs:
           sudo -u builder -H DOTFILES_REF="$DOTFILES_REF" MISE_GITHUB_TOKEN="$GITHUB_TOKEN" \
             bash -lc 'cd ~ && curl -fsSL "https://raw.githubusercontent.com/tyvsmith/dotfiles/$DOTFILES_REF/install.sh" | bash -s -- --profile devpod --branch "$DOTFILES_REF"'
 
+      - name: Refresh the seed on scheduled or manual main runs
+        if: &refresh github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo -u builder -H MISE_GITHUB_TOKEN="$GITHUB_TOKEN" bash -ec '
+            cd /
+            ~/.local/bin/mise lock --global --bump --platform linux-x64 --platform linux-arm64
+            ~/.local/bin/mise install --locked --yes
+          '
+
       - name: Verify managed tools run
         run: |
           set -eux
@@ -65,10 +76,8 @@ jobs:
           sudo -u builder -H bash -c '
             set -euo pipefail
             cd ~
-            tools=$(sed -n "s/^\"\([^\"]*\)\" = .*/\1/p" ~/.config/mise/conf.d/20-packages.toml)
             broken=0
-            test -n "$tools"
-            dirs=$(~/.local/bin/mise bin-paths $tools)
+            dirs=$(~/.local/bin/mise bin-paths)
             test -n "$dirs"
             for d in $dirs; do
               for f in "$d"/*; do
@@ -79,3 +88,34 @@ jobs:
             ~/.local/bin/fish -c "rg --version && atuin --version && tmux -V && nvim --version"
             exit $broken
           '
+
+      - uses: actions/upload-artifact@v4
+        if: *refresh
+        with:
+          name: devpod-seed
+          path: /home/builder/.config/mise/mise.lock
+          if-no-files-found: error
+          include-hidden-files: true
+
+  refresh:
+    needs: devpod
+    if: *refresh
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: devpod-seed
+      - run: mv mise.lock home/dot_config/mise/create_mise.lock
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8
+        with:
+          branch: automation/devpod-seed
+          draft: true
+          title: 'chore(mise): Refresh the devpod seed'
+          commit-message: 'chore(mise): Refresh the devpod seed'
+          body: |
+            - refresh Linux x64 and arm64 pins so fresh devpods can skip version resolution
+            - preserve existing pods' local upgrades

@@ -67,16 +67,17 @@ Only the profile name lands in the chezmoi config (`[data] profile`). Templates 
 | `macos-work` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, ui, ui-extra | mise (Brew, MAS) | yes | yes | | Work Mac — corporate dev + GUI (Time Machine) |
 | `arch-desktop` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, hardware, ui, ui-extra, gaming | mise (pacman, AUR, Flatpak) | | yes | yes | Arch Linux desktop |
 | `debian-server` | core | mise (apt) | | | | Debian/Ubuntu server — CLI only |
-| `devpod` | core, dev, ai | mise | yes | no | | Work devpod with pinned mise tools and image or project runtimes |
+| `devpod` | core, dev, ai | mise | yes | no | | Work devpod with a mise seed and image or project runtimes |
 | `devpod-slim` | core, dev, ai | mise | yes | no | | Compatibility alias for devpod |
 
 ### Package management
 
 Read [the mise guide](docs/mise-package-proposal.md) before changing packages.
 Profile tags gate shell features and desktop runtimes. Native selection lives in
-`home/dot_config/mise/dotfiles/config.toml.tmpl`. Edit portable tools in
-`home/dot_config/mise/conf.d/20-packages.toml.tmpl`. For Debian or devpod
-changes, refresh the isolated lock from the devpod superset.
+`home/dot_config/mise/conf.d/40-packages.toml.tmpl`. Edit portable tools in
+`home/dot_config/mise/conf.d/30-tools.toml.tmpl`. Keep desktop runtimes
+in `20-toolchains.toml.tmpl`. Refresh the devpod seed after changing its tools.
+Leave personal `config.toml` and existing global locks to mise.
 
 **Local PKGBUILDs (Arch):**
 Packages on no Arch repo or AUR live as PKGBUILDs in `pkgbuilds/<name>/` (outside `home/`). `~/.config/paru/paru.conf` registers the repo as paru's `[dotfiles]` PKGBUILD repository (`Url` = this checkout, `Path = pkgbuilds`), so the mise paru task installs it and `paru -Syu` upgrades it like an AUR package. paru reads the **committed** state (refresh with `paru -Sya`); an uncommitted PKGBUILD is invisible to it. To upgrade, bump `pkgver` and `sha256sums`, regenerate `.SRCINFO` (`makepkg --printsrcinfo > .SRCINFO`), and commit.

@@ -1,15 +1,6 @@
-{{- /* First argument is the manager. The remaining names share its prefix. */ -}}
-{{- define "packages" -}}
-{{- $manager := first . -}}
-{{- range rest . -}}
-"{{ $manager }}:{{ . }}" = "latest"
-{{ end -}}
-{{- end -}}
-{{ includeTemplate "dot_config/mise/conf.d/20-packages.toml.tmpl" . }}
-
 {{ if eq .profile "debian-server" -}}
 [bootstrap.packages]
-{{ template "packages" (list "apt" "fish" "git" "socat" "tree" "wget") }}
+{{ includeTemplate "mise-packages" (list "apt" "fish" "git" "socat" "tree" "wget") }}
 
 {{ else if or (eq .profile "arch-desktop") (eq .profile "macos-work") -}}
 {{ $arch := eq .profile "arch-desktop" -}}
@@ -18,37 +9,37 @@
 [bootstrap.packages]
 
 # Shell and navigation
-{{ template "packages" (list $cli
+{{ includeTemplate "mise-packages" (list $cli
     "atuin" "broot" "direnv" "eza" "fish" "fzf" "starship" "superfile"
     "tealdeer" "tmux" "yazi" "zellij" "zoxide") }}
 
 # Files and system tools
-{{ template "packages" (list $cli
+{{ includeTemplate "mise-packages" (list $cli
     "bat" "btop" "doggo" "duf" "dust" "fastfetch" "fd" "gping" "grex" "jq"
     "procs" "pv" "ripgrep" "sd" "tree" "wget" "xh") }}
 
 # Development
-{{ template "packages" (list $cli
+{{ includeTemplate "mise-packages" (list $cli
     "chezmoi" "difftastic" "git" "git-delta" "git-lfs" "gum" "herdr" "hyperfine"
     "lazydocker" "lazygit" "neovim" "podman" "shellcheck" "tokei" "tree-sitter-cli"
     "usage" "uv") }}
 
 # Desktop and media
-{{ template "packages" (list $cli "imagemagick" "mpv") }}
-{{ template "packages" (list $apps "1password-cli" "ghostty" "localsend" "obsidian" "spotify") }}
+{{ includeTemplate "mise-packages" (list $cli "imagemagick" "mpv") }}
+{{ includeTemplate "mise-packages" (list $apps "1password-cli" "ghostty" "localsend" "obsidian" "spotify") }}
 "{{ ternary "aur" "brew-cask" $arch }}:jetbrains-toolbox" = "latest"
 
 {{ if $arch -}}
 {{ $p := index .profiles .profile -}}
 # Arch
-{{ template "packages" (list "pacman"
+{{ includeTemplate "mise-packages" (list "pacman"
     "1password-beta" "7zip" "adw-gtk-theme" "brave-bin" "choose" "distrobox"
     "docker" "docker-buildx" "docker-compose" "easyeffects" "go-yq" "hyprpm"
     "pavucontrol" "socat" "steam" "strata" "ttf-hack-nerd" "vlc-plugins-all"
     "warp-terminal" "wayland-utils" "zen-browser-bin") }}
 
 {{ if not (get $p "work") -}}
-{{ template "packages" (list "aur" "beeper-bin" "hindsight-cli-bin") }}
+{{ includeTemplate "mise-packages" (list "aur" "beeper-bin" "hindsight-cli-bin") }}
 "pacman:vesktop-bin" = "latest"
 {{ end -}}
 {{ if $p.backup -}}
@@ -62,10 +53,10 @@ run = "paru -S --needed -- omarchy/claude-desktop omarchy/openai-codex-desktop s
 
 {{ else -}}
 # macOS
-{{ template "packages" (list "brew"
+{{ includeTemplate "mise-packages" (list "brew"
     "FelixKratz/formulae/borders" "choose-rust" "cliclick" "coreutils" "findutils"
     "gh" "gnu-sed" "grep" "mas" "moreutils" "sevenzip" "yq") }}
-{{ template "packages" (list "brew-cask"
+{{ includeTemplate "mise-packages" (list "brew-cask"
     "1password" "app-cleaner" "betterdisplay" "brave-browser" "chatgpt" "claude"
     "docker-desktop" "font-hack-nerd-font" "iterm2" "raycast" "soundsource"
     "the-unarchiver" "vlc" "warp" "BarutSRB/tap/omniwm" "jackielii/tap/skhd-zig"

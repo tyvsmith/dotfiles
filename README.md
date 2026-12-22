@@ -41,7 +41,7 @@ Each profile fully specifies a machine setup: category tags, package managers, w
 | `macos-work` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, ui, ui-extra | mise (Brew, MAS) | | yes | yes | | Work Mac — full dev setup with corporate config |
 | `arch-desktop` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, hardware, ui, ui-extra, gaming | mise (pacman, AUR, Flatpak) | | | yes | yes | Arch Linux desktop — full setup with paru + flatpak |
 | `debian-server` | core | mise (apt) | | | | | Debian/Ubuntu server — CLI tools only |
-| `devpod` | core, dev, ai | mise | yes | yes | | | Work devpod with pinned mise tools and image or project runtimes |
+| `devpod` | core, dev, ai | mise | yes | yes | | | Work devpod with a mise seed and image or project runtimes |
 | `devpod-slim` | core, dev, ai | mise | yes | yes | | | Compatibility alias for devpod |
 
 See [mise provisioning](docs/mise-package-proposal.md) for package declarations, upgrades and migration steps. Interactive `rm` now deletes files directly.

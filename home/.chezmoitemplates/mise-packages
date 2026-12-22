@@ -1,0 +1,5 @@
+{{- /* First argument is the manager. The remaining names share its prefix. */ -}}
+{{- $manager := first . -}}
+{{- range rest . -}}
+"{{ $manager }}:{{ . }}" = "latest"
+{{ end -}}

@@ -155,16 +155,29 @@ class SourceRootTest(unittest.TestCase):
                             subprocess.run(['bash', '-eu', '-c', line], check=True,
                                            env=os.environ | {
                                                'CHEZMOI_SOURCE_DIR': str(self.source / 'home')})
-                config = tomllib.loads(targets['.config/mise/dotfiles/config.toml']['contents'])
-                tools = tomllib.loads(targets['.config/mise/conf.d/20-packages.toml']['contents'])['tools']
-                self.assertEqual(config['tools'], tools)
-                if profile in ('devpod', 'devpod-slim', 'debian-server'):
-                    pins = tomllib.loads(targets['.config/mise/dotfiles/mise.lock']['contents'])['tools']
-                    self.assertLessEqual(tools.keys(), pins.keys())
-                if profile in ('devpod', 'devpod-slim'):
+                fragments = '.config/mise/conf.d/'
+                lock = '.config/mise/mise.lock'
+                pod = profile in ('devpod', 'devpod-slim')
+                self.assertNotIn('.config/mise/config.toml', targets)
+                self.assertEqual(lock in targets, pod)
+                self.assertEqual(fragments + '20-toolchains.toml' in targets,
+                                 profile in ('arch-desktop', 'macos-work'))
+                if pod or profile == 'debian-server':
+                    tools = tomllib.loads(targets[fragments + '30-tools.toml']['contents'])['tools']
+                    self.assertIn('aqua:BurntSushi/ripgrep', tools)
+                if pod:
                     self.assertIn('github:fish-shell/fish-shell', tools)
-                    self.assertNotIn('bootstrap', config)
+                    self.assertNotIn(fragments + '40-packages.toml', targets)
+                    path = self.dest / lock
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    self.chezmoi('apply', '--force', str(path), profile=profile)
+                    self.assertLessEqual(tools.keys(), tomllib.loads(path.read_text())['tools'].keys())
+                    path.write_text('# personal lock\n')
+                    self.chezmoi('apply', '--force', str(path), profile=profile)
+                    self.assertEqual(path.read_text(), '# personal lock\n')
+                    path.unlink()
                 else:
+                    config = tomllib.loads(targets[fragments + '40-packages.toml']['contents'])
                     packages = config['bootstrap']['packages']
                     manager = {'arch-desktop': 'pacman', 'macos-work': 'brew', 'debian-server': 'apt'}[profile]
                     self.assertIn(manager + ':fish', packages)
