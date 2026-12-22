@@ -1,7 +1,7 @@
 function __cached_source --description 'Source a command output with stale-while-revalidate caching'
     # Usage: __cached_source <tool_or_path> <subcommands...>
     # Example: __cached_source zoxide init fish
-    # Example: __cached_source /home/linuxbrew/.linuxbrew/bin/brew shellenv
+    # Example: __cached_source /opt/homebrew/bin/brew shellenv
     #
     # Caches output to ~/.cache/fish/<tool>-<subcmds>.fish — the subcommand is
     # part of the cache key, so changing args (e.g. dropping a flag) invalidates.

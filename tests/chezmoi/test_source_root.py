@@ -6,10 +6,11 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import tomllib
 import unittest
 
 REPO = Path(__file__).resolve().parents[2]
-PROFILES = ('arch-desktop', 'debian-server', 'devpod', 'devpod-slim', 'macos-work', 'silverblue')
+PROFILES = ('arch-desktop', 'debian-server', 'devpod', 'devpod-slim', 'macos-work')
 INSTRUCTION_LINKS = {
     '.codex/AGENTS.md': '.agents/AGENTS.md',
     '.codex/PROSE.md': '.agents/PROSE.md',
@@ -154,12 +155,32 @@ class SourceRootTest(unittest.TestCase):
                             subprocess.run(['bash', '-eu', '-c', line], check=True,
                                            env=os.environ | {
                                                'CHEZMOI_SOURCE_DIR': str(self.source / 'home')})
-                if profile == 'devpod':
-                    bootstrap = targets['00-devpod-bootstrap.sh']['contents']
-                    fetch = next(line for line in bootstrap.splitlines() if line.startswith('FETCH='))
-                    subprocess.run(['bash', '-eu', '-c', fetch + '\ntest -f "$FETCH"'],
-                                   check=True, env=os.environ | {
-                                       'CHEZMOI_SOURCE_DIR': str(self.source / 'home')})
+                fragments = '.config/mise/conf.d/'
+                lock = '.config/mise/mise.lock'
+                pod = profile in ('devpod', 'devpod-slim')
+                self.assertNotIn('.config/mise/config.toml', targets)
+                self.assertEqual(lock in targets, pod)
+                self.assertEqual(fragments + '20-toolchains.toml' in targets,
+                                 profile in ('arch-desktop', 'macos-work'))
+                if pod or profile == 'debian-server':
+                    tools = tomllib.loads(targets[fragments + '30-tools.toml']['contents'])['tools']
+                    self.assertIn('aqua:BurntSushi/ripgrep', tools)
+                if pod:
+                    self.assertIn('github:fish-shell/fish-shell', tools)
+                    self.assertNotIn(fragments + '40-packages.toml', targets)
+                    path = self.dest / lock
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    self.chezmoi('apply', '--force', str(path), profile=profile)
+                    self.assertLessEqual(tools.keys(), tomllib.loads(path.read_text())['tools'].keys())
+                    path.write_text('# personal lock\n')
+                    self.chezmoi('apply', '--force', str(path), profile=profile)
+                    self.assertEqual(path.read_text(), '# personal lock\n')
+                    path.unlink()
+                else:
+                    config = tomllib.loads(targets[fragments + '40-packages.toml']['contents'])
+                    packages = config['bootstrap']['packages']
+                    manager = {'arch-desktop': 'pacman', 'macos-work': 'brew', 'debian-server': 'apt'}[profile]
+                    self.assertIn(manager + ':fish', packages)
 
     def test_instruction_migration(self):
         self.chezmoi('init')
@@ -194,7 +215,7 @@ class SourceRootTest(unittest.TestCase):
         skill = REPO / '.claude/skills/add-package'
         self.assertTrue(skill.is_symlink())
         self.assertEqual(skill.resolve(), REPO / '.agents/skills/add-package')
-        self.assertTrue(os.access(skill / 'pkg-lookup', os.X_OK))
+        self.assertTrue((skill / 'SKILL.md').is_file())
 
     def test_punktfunk_requires_gaming_even_on_omarchy(self):
         self.chezmoi('init', profile='arch-desktop')

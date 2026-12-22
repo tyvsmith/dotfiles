@@ -1,0 +1,8 @@
+{{ if has "dev-toolchains" (index .profiles .profile).tags -}}
+[tools]
+bun = "latest"
+go = "latest"
+java = "latest"
+node = "latest"
+rust = "latest"
+{{ end -}}

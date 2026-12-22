@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Only changes to declarations trigger installation. The lock is a first-run seed.
+{{ range $file := list "20-toolchains" "30-tools" "40-packages" -}}
+# {{ $file }}: {{ includeTemplate (printf "dot_config/mise/conf.d/%s.toml.tmpl" $file) $ | sha256sum }}
+{{ end -}}
+{{ $p := index .profiles .profile -}}
+set -euo pipefail
+source "${CHEZMOI_SOURCE_DIR:-$(chezmoi source-path)}/../scripts/lib/common.sh"
+# Avoid loading a personal ~/mise.toml as a project during installation.
+cd /
+
+{{ if eq .profile "macos-work" -}}
+ensure_brew_in_path
+{{ end -}}
+export PATH="$HOME/.local/bin:$PATH"
+if ! mise bootstrap packages apply --help >/dev/null 2>&1; then
+    curl -fsSL https://mise.run | MISE_VERSION=v2026.12.11 MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh
+fi
+
+{{ if get $p "devpod" -}}
+ensure_devpod_fish
+configure_fish_login_shell "$HOME/.local/bin/fish"
+{{ else if eq .profile "debian-server" -}}
+mise bootstrap packages apply --manager apt --update --yes
+{{ else if eq .profile "macos-work" -}}
+# mas must be installed before mise checks manager availability.
+mise bootstrap packages apply --manager brew --yes
+mise bootstrap packages apply --manager brew-cask --yes
+mise bootstrap packages apply --manager mas --yes
+{{ else if eq .profile "arch-desktop" -}}
+require_cmd pacman
+require_cmd paru
+mise bootstrap packages apply --yes
+mise run --skip-tools paru
+{{ else -}}
+{{ fail "Unsupported package profile" }}
+{{ end -}}
+mise install --yes

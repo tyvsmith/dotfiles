@@ -1,0 +1,10 @@
+.config/scopebuddy/games/silent-hill-f.conf
+
+{{ if get (index .profiles .profile) "devpod" -}}
+.local/bin/devpod-linuxbrew-fetch
+{{ end -}}
+
+# Superseded managed fragments.
+.config/mise/conf.d/10-dotfiles.toml
+.config/mise/conf.d/20-packages.toml
+.config/mise/conf.d/30-tasks.toml

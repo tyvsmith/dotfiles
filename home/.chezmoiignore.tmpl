@@ -13,11 +13,11 @@
 **/*.age
 {{ end }}
 
-{{ if not (and (has .profile (list "arch-desktop" "silverblue")) (get $p "decrypt") (not (get $p "work"))) }}
+{{ if not (and (eq .profile "arch-desktop") (get $p "decrypt") (not (get $p "work"))) }}
 .hindsight
 .hindsight/**
 .omp/agent/extensions/hindsight.ts
-.config/mise/conf.d/30-tasks.toml
+.config/mise/conf.d/50-tasks.toml
 {{ end }}
 
 {{ if not (get $p "backup") }}
@@ -36,13 +36,7 @@
 .devpod/**
 {{ end }}
 
-{{ if not (and (get $p "devpod") (get $p "brew")) }}
-# Linuxbrew snapshot restore — only brew-based devpods (devpod-slim uses mise)
-.local/bin/devpod-linuxbrew-fetch
-{{ end }}
-
-{{ if not (get $p "mise") }}
-# mise package lockfile — only profiles that install packages via mise
+{{ if not (get $p "devpod") }}
 .config/mise/mise.lock
 {{ end }}
 
@@ -114,7 +108,7 @@
 .config/zellij/**
 {{ end }}
 
-{{ if not (get $p "pacman") }}
+{{ if not (eq .profile "arch-desktop") }}
 # paru is Arch-only
 .local/share/bash-completion/completions/paru.bash
 .config/paru/

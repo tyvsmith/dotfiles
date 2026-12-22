@@ -22,70 +22,33 @@ require_file() {
 }
 
 ensure_brew_in_path() {
-  if [[ "${OSTYPE:-}" == "darwin"* ]]; then
-    if [[ -x /opt/homebrew/bin/brew ]]; then
-      eval "$(/opt/homebrew/bin/brew shellenv)"
-    elif [[ -x /usr/local/bin/brew ]]; then
-      eval "$(/usr/local/bin/brew shellenv)"
-    else
-      # Install Homebrew on macOS if not found
-      log "Homebrew not found, installing..."
-      NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-      # Now set up the path
-      if [[ -x /opt/homebrew/bin/brew ]]; then
-        eval "$(/opt/homebrew/bin/brew shellenv)"
-      elif [[ -x /usr/local/bin/brew ]]; then
-        eval "$(/usr/local/bin/brew shellenv)"
-      fi
-    fi
-  else
-    if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
-      eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-    elif [[ -x "$HOME/.linuxbrew/bin/brew" ]]; then
-      eval "$("$HOME/.linuxbrew/bin/brew" shellenv)"
-    else
-      # Install Homebrew on Linux if not found
-      log "Homebrew not found, installing..."
-
-      # Install prerequisites via system package manager
-      if command -v apt-get &>/dev/null; then
-        log "Installing Homebrew prerequisites via apt..."
-        sudo apt-get update
-        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-          build-essential curl file git procps
-      elif command -v dnf &>/dev/null; then
-        log "Installing Homebrew prerequisites via dnf..."
-        sudo dnf install -y gcc make curl file git procps-ng
-      fi
-
-      log "Installing Homebrew..."
-      NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-      # Now set up the path
-      if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
-        eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-      elif [[ -x "$HOME/.linuxbrew/bin/brew" ]]; then
-        eval "$("$HOME/.linuxbrew/bin/brew" shellenv)"
-      fi
-    fi
+  export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+  if ! command -v brew >/dev/null; then
+    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   fi
+  require_cmd brew
+}
+
+# Follow the global selection across upgrades, even with newer project versions.
+ensure_devpod_fish() {
+  local install shell
+  mise -C / install --yes github:fish-shell/fish-shell
+  install="$(mise -C / where github:fish-shell/fish-shell)"
+  shell="${install%/*}/global/fish"
+  # Older mise releases only have latest. Never register a different version.
+  [[ -x "$shell" ]] || shell="${install%/*}/latest/fish"
+  [[ -x "$shell" && "$shell" -ef "$install/fish" ]] || fail "Update mise to link the selected Fish at $install/fish"
+  mkdir -p "$HOME/.local/bin"
+  ln -sfn "$shell" "$HOME/.local/bin/fish"
 }
 
 # Register fish in /etc/shells and make it the login shell.
-# Two callers: run_onchange_59-configure-fish-shell runs once per content
-# change on every machine, after the package managers have installed fish;
-# run_after_90-devpod-shell is devpod-only and runs on every apply, because a
-# devpod restart resets /etc/shells and the login shell. Quiet when there is
-# nothing to do so the every-apply caller does not spam the log.
-# Privileged steps go through `sudo -n`; without passwordless sudo the manual
-# command is printed and the function returns 0.
+# Devpods register before the full install and again on restart.
 configure_fish_login_shell() {
   local fish_path="" p user
   user="$(whoami)"
 
-  for p in /opt/homebrew/bin/fish /usr/local/bin/fish \
-           /home/linuxbrew/.linuxbrew/bin/fish "$HOME/.linuxbrew/bin/fish" \
+  for p in "${1:-}" /opt/homebrew/bin/fish /usr/local/bin/fish \
            "$HOME/.local/bin/fish" /usr/bin/fish; do
     if [[ -x "$p" ]]; then
       fish_path="$p"
@@ -138,56 +101,6 @@ configure_fish_login_shell() {
       warn "Login shell is not $fish_path — run manually:"
       warn "  sudo ${chsh_cmd[*]}"
       return 0
-    fi
-  fi
-}
-
-# Install the candidates a probe command reports available; warn about the rest.
-# Usage: install_probed <probe-cmd> <install-cmd> <unavailable-msg> [hint...]
-# Reads CANDIDATE_PACKAGES (declare -A, pkg_name -> display_name) from the caller:
-# bash cannot pass associative arrays. Commands are split on whitespace and
-# run as "<probe-cmd> <pkg>" and "<install-cmd> <pkg>...".
-install_probed() {
-  local unavailable_msg="$3" pkg_name pkg hint
-  local -a probe install available=() missing=() hints
-  read -ra probe <<<"$1"
-  read -ra install <<<"$2"
-  shift 3
-  hints=("$@")
-
-  for pkg_name in "${!CANDIDATE_PACKAGES[@]}"; do
-    if "${probe[@]}" "$pkg_name" &>/dev/null; then
-      available+=("$pkg_name")
-    else
-      missing+=("${CANDIDATE_PACKAGES[$pkg_name]}")
-    fi
-  done
-  # Sort for deterministic output
-  if [[ ${#available[@]} -gt 0 ]]; then
-    mapfile -t available < <(printf '%s\n' "${available[@]}" | sort)
-  fi
-  if [[ ${#missing[@]} -gt 0 ]]; then
-    mapfile -t missing < <(printf '%s\n' "${missing[@]}" | sort)
-  fi
-
-  log "Installing ${#available[@]} packages..."
-  if [[ ${#available[@]} -gt 0 ]]; then
-    "${install[@]}" "${available[@]}"
-  fi
-
-  if [[ ${#missing[@]} -gt 0 ]]; then
-    warn "$unavailable_msg"
-    for pkg in "${missing[@]}"; do
-      warn "  - $pkg"
-    done
-    if [[ ${#hints[@]} -gt 0 ]]; then
-      log ""
-      log "To install missing tools, consider:"
-      local i=1
-      for hint in "${hints[@]}"; do
-        log "  $i. $hint"
-        i=$((i + 1))
-      done
     fi
   fi
 }

@@ -9,5 +9,7 @@ set -euo pipefail
 # shellcheck source=/dev/null
 source "${CHEZMOI_SOURCE_DIR:-$(chezmoi source-path)}/../scripts/lib/common.sh"
 
-configure_fish_login_shell
+export PATH="$HOME/.local/bin:$PATH"
+[[ -x "$HOME/.local/bin/fish" ]] || ensure_devpod_fish
+configure_fish_login_shell "$HOME/.local/bin/fish"
 {{ end -}}

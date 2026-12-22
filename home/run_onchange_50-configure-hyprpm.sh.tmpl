@@ -1,7 +1,7 @@
 {{- $p := index .profiles .profile -}}
 #!/usr/bin/env bash
 # Chezmoi run_onchange script: Reconcile hyprpm plugin state with the dotfiles
-# declaration. hyprpm itself is installed via packages.yaml (its own pacman
+# declaration. hyprpm itself is installed via mise bootstrap (its own pacman
 # package since hyprland 0.56.2-3); this script only adds repos and enables
 # plugins.
 

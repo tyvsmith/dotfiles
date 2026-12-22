@@ -1,0 +1,121 @@
+name: Verify mise devpod
+
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.chezmoiroot'
+      - 'home/**'
+      - 'install.sh'
+      - 'scripts/**'
+      - '.github/workflows/devpod.yml'
+  pull_request:
+    paths:
+      - '.chezmoiroot'
+      - 'home/**'
+      - 'install.sh'
+      - 'scripts/**'
+      - '.github/workflows/devpod.yml'
+
+permissions:
+  contents: read
+
+env:
+  # Branch under test: the PR head for pull requests, else the pushed/dispatched ref.
+  DOTFILES_REF: ${{ github.head_ref || github.ref_name }}
+
+jobs:
+  devpod:
+    name: Verify devpod apply (debian:12)
+    # Fork PRs: their branch lives in the fork, which install.sh can't clone.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    container:
+      image: debian:12
+      options: --user root
+    steps:
+      - name: Install container prerequisites
+        run: |
+          set -eux
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y --no-install-recommends curl ca-certificates git sudo procps file locales
+          locale-gen en_US.UTF-8 || true
+          useradd -m -s /bin/bash builder
+          # Old pods retain Brew Fish. The login shell must follow the mise link.
+          install -D -m 755 /bin/true /home/builder/.linuxbrew/bin/fish
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          chmod 0440 /etc/sudoers.d/builder
+
+      - name: Apply dotfiles via install.sh (profile=devpod)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eux
+          sudo -u builder -H DOTFILES_REF="$DOTFILES_REF" MISE_GITHUB_TOKEN="$GITHUB_TOKEN" \
+            bash -lc 'cd ~ && curl -fsSL "https://raw.githubusercontent.com/tyvsmith/dotfiles/$DOTFILES_REF/install.sh" | bash -s -- --profile devpod --branch "$DOTFILES_REF"'
+
+      - name: Refresh the seed on scheduled or manual main runs
+        if: &refresh github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo -u builder -H MISE_GITHUB_TOKEN="$GITHUB_TOKEN" bash -ec '
+            cd /
+            ~/.local/bin/mise lock --global --bump --platform linux-x64 --platform linux-arm64
+            ~/.local/bin/mise install --locked --yes
+          '
+
+      - name: Verify managed tools run
+        run: |
+          set -eux
+          test "$(getent passwd builder | cut -d: -f7)" = /home/builder/.local/bin/fish
+          sudo -u builder -H bash -c '
+            set -euo pipefail
+            cd ~
+            broken=0
+            dirs=$(~/.local/bin/mise bin-paths)
+            test -n "$dirs"
+            for d in $dirs; do
+              for f in "$d"/*; do
+                [ -f "$f" ] && [ -x "$f" ] || continue
+                if ldd "$f" 2>&1 | grep -q "not found"; then echo "BROKEN: $f"; broken=1; fi
+              done
+            done
+            ~/.local/bin/fish -c "rg --version && atuin --version && tmux -V && nvim --version"
+            exit $broken
+          '
+
+      - uses: actions/upload-artifact@v4
+        if: *refresh
+        with:
+          name: devpod-seed
+          path: /home/builder/.config/mise/mise.lock
+          if-no-files-found: error
+          include-hidden-files: true
+
+  refresh:
+    needs: devpod
+    if: *refresh
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: devpod-seed
+      - run: mv mise.lock home/dot_config/mise/create_mise.lock
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8
+        with:
+          branch: automation/devpod-seed
+          draft: true
+          title: 'chore(mise): Refresh the devpod seed'
+          commit-message: 'chore(mise): Refresh the devpod seed'
+          body: |
+            - refresh Linux x64 and arm64 pins so fresh devpods can skip version resolution
+            - preserve existing pods' local upgrades

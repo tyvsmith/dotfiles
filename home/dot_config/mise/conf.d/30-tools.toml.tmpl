@@ -1,0 +1,24 @@
+{{ $pod := get (index .profiles .profile) "devpod" -}}
+{{ if or $pod (eq .profile "debian-server") -}}
+[tools]
+{{ includeTemplate "mise-packages" (list "aqua"
+    "aristocratos/btop" "twpayne/chezmoi" "direnv/direnv" "muesli/duf"
+    "bootandy/dust" "eza-community/eza" "sharkdp/fd" "junegunn/fzf"
+    "cli/cli" "dandavison/delta" "git-lfs/git-lfs" "jqlang/jq"
+    "jesseduffield/lazygit" "neovim/neovim" "BurntSushi/ripgrep" "chmln/sd"
+    "starship/starship" "tealdeer-rs/tealdeer" "tmux/tmux-builds"
+    "ducaale/xh" "mikefarah/yq" "ajeetdsouza/zoxide") -}}
+"github:dalance/procs" = "latest"
+
+# Debian 12 glibc compatibility
+"aqua:sharkdp/bat" = "0.26"
+"github:atuinsh/atuin" = { version = "latest", matching = "musl" }
+"github:sxyazi/yazi" = { version = "latest", matching = "musl" }
+
+{{ if $pod -}}
+{{ includeTemplate "mise-packages" (list "aqua"
+    "Wilfred/difftastic" "herdrdev/herdr" "koalaman/shellcheck" "jdx/usage" "astral-sh/uv") -}}
+"github:fish-shell/fish-shell" = "latest"
+"aqua:tree-sitter/tree-sitter" = "0.25"
+{{ end -}}
+{{ end -}}

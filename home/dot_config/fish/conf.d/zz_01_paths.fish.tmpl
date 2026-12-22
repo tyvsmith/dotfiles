@@ -4,9 +4,12 @@
 
 
 {{ $p := index .profiles .profile -}}
-{{ if and (hasKey $p "brew") $p.brew -}}
+{{ if eq .profile "macos-work" -}}
 # Homebrew
-set -l brew_prefix {{ template "brew-prefix" . }}
+set -l brew_prefix /opt/homebrew
+if not test -x $brew_prefix/bin/brew
+    set brew_prefix /usr/local
+end
 if test -x $brew_prefix/bin/brew
     __cached_source $brew_prefix/bin/brew shellenv
 end
@@ -26,7 +29,7 @@ test "$OMARCHY_PATH" != /usr/share/omarchy; and fish_add_path --path $OMARCHY_PA
 {{ end -}}
 
 # Custom bins (before mise activation, so a mise installed to ~/.local/bin,
-# as on devpod-slim, is found)
+# as on devpods, is found)
 fish_add_path -a --path ~/.local/bin
 fish_add_path -a --path ~/.lmstudio/bin
 

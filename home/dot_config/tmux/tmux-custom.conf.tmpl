@@ -113,11 +113,6 @@ set -g @powerkit_theme "custom"
 set -g @powerkit_theme_variant "custom"
 set -g @powerkit_custom_theme_path "~/.config/tmux/omarchy-powerkit-theme.sh"
 
-{{ if stat "/var/home" -}}
-# Silverblue/Bazzite: /home is a symlink to /var/home, fix saved paths
-set -g @resurrect-hook-post-save-layout 'sed -i "s|/var/home|/home|g" $1'
-{{- end }}
-
 # ── Right-click Menu Fix ─────────────────────────────────────────────
 # Patch right-click menus: add -O flag so menus stay open after release
 run-shell 'tmux list-keys -T root | grep "MouseDown3.*display-menu" | sed "s/display-menu /display-menu -O /;s/-O -O /-O /" > /tmp/tmux-menu-fix.conf && tmux source-file /tmp/tmux-menu-fix.conf && rm -f /tmp/tmux-menu-fix.conf'

@@ -343,7 +343,7 @@ url_api = "https://api.github.com/repos/neovim/neovim/releases/assets/526503737"
 [[tools."aqua:sharkdp/bat"]]
 version = "0.26.1"
 backend = "aqua:sharkdp/bat"
-specifiers = ["latest"]
+specifiers = ["0.26"]
 
 [tools."aqua:sharkdp/bat"."platforms.linux-arm64"]
 checksum = "sha256:422eb73e11c854fddd99f5ca8461c2f1d6e6dce0a2a8c3d5daade5ffcb6564aa"

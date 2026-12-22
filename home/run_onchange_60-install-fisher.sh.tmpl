@@ -7,10 +7,10 @@ set -euo pipefail
 source "${CHEZMOI_SOURCE_DIR:-$(chezmoi source-path)}/../scripts/lib/common.sh"
 
 {{ $p := index .profiles .profile -}}
-{{ if and (hasKey $p "brew") $p.brew -}}
+{{ if eq .profile "macos-work" -}}
 ensure_brew_in_path
 {{ end -}}
-{{ if and (hasKey $p "mise") $p.mise -}}
+{{ if get $p "devpod" -}}
 export PATH="$HOME/.local/bin:$PATH"   # mise and the fish symlink
 {{ end -}}
 require_cmd fish
