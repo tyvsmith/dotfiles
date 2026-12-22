@@ -4,7 +4,7 @@
 
 The prototype now uses the pinned mise toolset on creation and restart. Existing `--profile devpod` callers switch on their next apply. `devpod-slim` remains an alias. Both names render the same 33 tools. The branch removes snapshot restoration, release publication and Brew cleanup. It leaves installed Brew trees and remote release assets alone.
 
-Git, wget and tree depend on the image. Check those commands and `trash-put` on a fresh pod. The old formula list supplied trash-cli. Without it, the Fish `rm` abbreviation expands to a missing command. Verify the Fish login path and work repository runtimes on an upgraded pod. Roll back to `de204bf` to restore the Brew path.
+Git, wget and tree depend on the image. Check those commands on a fresh pod. Both shells expand `rm` to `trash-put`. The pinned mise build cannot lock the source-only trash-cli release. The installer uses mise-managed uv to build trash-cli 0.26.9.29 outside the 33-tool lock unless a user or system copy already exists. This requires PyPI access and leaves transitive Python dependencies unpinned. Verify the Fish login path and work repository runtimes on an upgraded pod. Roll back to `de204bf` to restore the Brew path.
 
 ## Original comparison at de204bf
 

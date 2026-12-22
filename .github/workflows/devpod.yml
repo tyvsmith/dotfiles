@@ -45,6 +45,8 @@ jobs:
           apt-get install -y --no-install-recommends curl ca-certificates git sudo procps file locales
           locale-gen en_US.UTF-8 || true
           useradd -m -s /bin/bash builder
+          # Old pods retain Brew Fish. The login shell must follow the mise link.
+          install -D -m 755 /bin/true /home/builder/.linuxbrew/bin/fish
           echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
           chmod 0440 /etc/sudoers.d/builder
 
@@ -59,6 +61,7 @@ jobs:
       - name: Verify managed tools run
         run: |
           set -eux
+          test "$(getent passwd builder | cut -d: -f7)" = /home/builder/.local/bin/fish
           sudo -u builder -H bash -lc '
             set -euo pipefail
             cd ~
@@ -73,6 +76,6 @@ jobs:
                 if ldd "$f" 2>&1 | grep -q "not found"; then echo "BROKEN: $f"; broken=1; fi
               done
             done
-            ~/.local/bin/fish -c "rg --version && atuin --version && tmux -V && nvim --version"
+            ~/.local/bin/fish -c "trash-put --version && rg --version && atuin --version && tmux -V && nvim --version"
             exit $broken
           '

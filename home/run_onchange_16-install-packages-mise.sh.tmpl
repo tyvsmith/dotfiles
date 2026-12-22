@@ -59,6 +59,13 @@ fish_bin="$(mise which fish)"
 ln -sfn "$fish_bin" "$BIN_DIR/fish"
 log "Linked $BIN_DIR/fish -> $fish_bin"
 
+# Both shells expand rm to trash-put. mise locked installs need wheels,
+# but trash-cli ships only source. Keep a user-installed copy if present.
+if [[ ! -x "$BIN_DIR/trash-put" && ! -x /usr/bin/trash-put ]]; then
+    uv_bin="$(mise which uv)"
+    UV_TOOL_BIN_DIR="$BIN_DIR" "$uv_bin" tool install 'trash-cli==0.26.9.29'
+fi
+
 # Upstream gnu builds can require a newer glibc than the image ships (atuin,
 # yazi, tree-sitter did); ldd reports any missing symbol version. Warn rather
 # than fail so the rest of the apply (login shell, fisher) still runs.

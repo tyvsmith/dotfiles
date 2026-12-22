@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import tomllib
 import unittest
 
 REPO = Path(__file__).resolve().parents[2]
@@ -155,8 +156,11 @@ class SourceRootTest(unittest.TestCase):
                                            env=os.environ | {
                                                'CHEZMOI_SOURCE_DIR': str(self.source / 'home')})
                 if profile in ('devpod', 'devpod-slim'):
-                    self.assertIn('.config/mise/mise.lock', targets)
-                    self.assertIn('fish-shell/fish', targets['.config/mise/conf.d/20-packages.toml']['contents'])
+                    config = targets['.config/mise/conf.d/20-packages.toml']['contents']
+                    tools = tomllib.loads(config)['tools']
+                    pins = tomllib.loads(targets['.config/mise/mise.lock']['contents'])['tools']
+                    self.assertIn('github:fish-shell/fish-shell', tools)
+                    self.assertLessEqual(tools.keys(), pins.keys())
                     self.assertNotIn('brew bundle', targets['10-install-packages-homebrew.sh']['contents'])
 
     def test_instruction_migration(self):
