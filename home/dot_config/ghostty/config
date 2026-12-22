@@ -1,9 +1,3 @@
-{{- $p := index .profiles .profile -}}
-{{ if eq (get $p "de") "hyprland-omarchy" -}}
-# Dynamic theme colors
-config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"
-
-{{ end -}}
 # Font
 font-family = "JetBrainsMono Nerd Font"
 font-style = Regular
@@ -15,11 +9,8 @@ window-padding-x = 14
 window-padding-y = 14
 confirm-close-surface=false
 resize-overlay = never
-{{ if eq .chezmoi.os "darwin" -}}
 macos-titlebar-style = hidden
-{{ else -}}
-gtk-toolbar-style = flat
-{{ end }}
+
 # Cursor styling
 cursor-style = "block"
 cursor-style-blink = false
@@ -42,7 +33,3 @@ keybind = super+control+shift+alt+arrow_right=resize_split:right,100
 
 # Slowdown mouse scrolling
 mouse-scroll-multiplier = 0.95
-{{ if eq (get $p "de") "hyprland-omarchy" }}
-# Fix general slowness on hyprland (https://github.com/ghostty-org/ghostty/discussions/3224)
-async-backend = epoll
-{{ end -}}

@@ -41,7 +41,11 @@
 {{ end }}
 
 {{ if ne .chezmoi.os "darwin" }}
-# macOS-only configs — the software does not exist on Linux:
+# Omarchy manages its own Ghostty config.
+.config/ghostty
+.config/ghostty/**
+
+# macOS-only utilities
 #   skhd    hotkey daemon (+ launch-here.sh, new-ghostty-window.sh)
 #   omniwm  Niri-style tiling window manager
 #   borders JankyBorders window borders
@@ -86,13 +90,13 @@
 .local/bin/voxtype-smart-toggle
 .local/bin/voxtype-cleanup
 .local/share/overrides/bin/ydotool
+{{ else }}
+.config/tmux/tmux-portable.conf
 {{ end }}
 
 {{- $tags := $p.tags }}
 {{ if not (has "ui" $tags) }}
 # GUI terminal/browser configs — nothing to run them on a headless machine
-.config/ghostty
-.config/ghostty/**
 .config/kitty
 .config/kitty/**
 .local/bin/zen-pwa
