@@ -23,7 +23,34 @@ mise use --path ~/.config/mise/config.toml node@24
 | Debian/Ubuntu | apt installs Fish, git, socat, tree and wget. mise installs 26 portable tools | Avoids optional apt packages that differ by release. Requires upstream downloads and a supported Linux architecture. |
 | Devpod | 33 tools seeded on first install including Fish. `devpod-slim` selects the same config | The image supplies git, wget and tree. Project runtimes remain local. |
 
-Arch and Mac install the five desktop runtimes at `latest`. Existing system mise installations remain under their original manager. For Flatpak, enable system Flathub and add a `flatpak:` entry under Arch. No current package requires Flatpak. AppImage downloads and immutable Fedora provisioning are retired.
+Arch and Mac install the five desktop runtimes at `latest`. Existing system mise installations remain under their original manager.
+
+## Optional Linux apps
+
+Choose one source per app. Neither example is enabled.
+
+### Flatpak
+
+Install Flatpak and enable Flathub in the desired scope first. In [40-packages](../home/dot_config/mise/conf.d/40-packages.toml.tmpl), add this inside the Arch branch above `[tasks.paru]`, while `[bootstrap.packages]` is active.
+
+```gotemplate
+{{ includeTemplate "mise-packages" (list "flatpak" "org.keepassxc.KeePassXC") }}
+```
+
+Use [`flatpak` for system installs or `flatpak-user` for per-user installs](https://mise.jdx.dev/bootstrap/packages/). Check the remote with `flatpak remotes`. The existing install hook handles both scopes. Use `flatpak update` for upgrades.
+
+### AppImage
+
+For a single executable published on GitHub, use the [GitHub backend](https://mise.jdx.dev/dev-tools/backends/github.html). Append this example to [30-tools](../home/dot_config/mise/conf.d/30-tools.toml.tmpl) outside the Debian and devpod block.
+
+```gotemplate
+{{ if and (eq .profile "arch-desktop") (eq .chezmoi.arch "amd64") -}}
+[tools]
+"github:keepassxreboot/keepassxc" = { version = "2.8.0", asset_pattern = "KeePassXC-2.8.0-1-x86_64.AppImage", format = "raw", bin = "keepassxc" }
+{{ end -}}
+```
+
+This pins one [release asset](https://github.com/keepassxreboot/keepassxc/releases/tag/2.8.0). Update the version and filename together. Use a wildcard only when it matches one asset for the target architecture. Mise exposes `keepassxc` on the activated PATH. Check FUSE requirements and add a desktop entry and icon separately if needed.
 
 ## Inspect and update
 
