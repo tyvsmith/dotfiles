@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Reconcile only the dotfiles config, independent of personal and project tools.
+# packages: {{ includeTemplate "dot_config/mise/dotfiles/config.toml.tmpl" . | sha256sum }}
+{{ $p := index .profiles .profile -}}
+{{ if or (get $p "devpod") (eq .profile "debian-server") -}}
+# lock: {{ include "dot_config/mise/dotfiles/mise.lock" | sha256sum }}
+{{ end -}}
+set -euo pipefail
+source "${CHEZMOI_SOURCE_DIR:-$(chezmoi source-path)}/../scripts/lib/common.sh"
+# Avoid loading a personal ~/mise.toml as a project during installation.
+cd /
+
+export MISE_CONFIG_DIR="$HOME/.config/mise/dotfiles"
+{{ if eq .profile "macos-work" -}}
+ensure_brew_in_path
+{{ end -}}
+export PATH="$HOME/.local/bin:$PATH"
+if ! mise bootstrap packages apply --help >/dev/null 2>&1; then
+    curl -fsSL https://mise.run | MISE_VERSION=v2026.12.11 MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh
+fi
+
+{{ if get $p "devpod" -}}
+mise install --locked --yes github:fish-shell/fish-shell
+link_devpod_fish
+mise install --locked --yes
+{{ else if eq .profile "debian-server" -}}
+mise bootstrap packages apply --manager apt --update --yes
+mise install --locked --yes
+{{ else if eq .profile "macos-work" -}}
+# mas must be installed before mise checks manager availability.
+mise bootstrap packages apply --manager brew --yes
+mise bootstrap packages apply --manager brew-cask --yes
+mise bootstrap packages apply --manager mas --yes
+mise install --yes
+{{ else if eq .profile "arch-desktop" -}}
+require_cmd pacman
+require_cmd paru
+mise bootstrap packages apply --yes
+mise run --skip-tools paru
+mise install --yes
+{{ else -}}
+{{ fail "Unsupported package profile" }}
+{{ end -}}

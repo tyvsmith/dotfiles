@@ -1,6 +1,6 @@
 # Ty's Dotfiles
 
-Cross-platform dotfiles managed with [chezmoi](https://chezmoi.io/), using Fish shell. Targets macOS and Linux (including immutable distros like Bazzite/Fedora Silverblue).
+Cross-platform dotfiles managed with [chezmoi](https://chezmoi.io/), using Fish shell. Targets macOS, Omarchy and Debian/Ubuntu.
 
 ## Quick Install
 
@@ -21,15 +21,8 @@ curl ... | DOTFILES_AGE_KEY="$(op read op://dev-keys/dotfiles-age-key-pq/key)" b
 # or: --age-key "$(op read ...)"; the env form keeps the key out of process arguments
 ```
 
-This will:
-1. Install prerequisites (Xcode CLI tools on macOS, build tools on Linux)
-2. Install Homebrew (macOS only)
-3. Install chezmoi
-4. Prompt for profile selection (or use `--profile` flag)
-5. Clone and apply dotfiles
-6. Install packages based on profile
-7. Install Fisher and Fish plugins
-8. Configure Tide prompt
+The installer initializes chezmoi and applies the selected profile. Chezmoi
+bootstraps mise, installs native packages and versioned tools, then configures Fish.
 
 ### Install Options
 
@@ -45,14 +38,13 @@ Each profile fully specifies a machine setup: category tags, package managers, w
 
 | Profile | Tags | Pkg Managers | Devpod | Work | Decrypt | Backup | Description |
 |---------|------|--------------|--------|------|---------|--------|-------------|
-| `macos-work` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, ui, ui-extra | brew | | yes | yes | | Work Mac — full dev setup with corporate config |
-| `arch-desktop` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, hardware, ui, ui-extra, gaming | pacman, flatpak, appimage | | | yes | yes | Arch Linux desktop — full setup with paru + flatpak |
-| `debian-server` | core | apt | | | | | Debian/Ubuntu server — CLI tools only |
+| `macos-work` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, ui, ui-extra | mise (Brew, MAS) | | yes | yes | | Work Mac — full dev setup with corporate config |
+| `arch-desktop` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, hardware, ui, ui-extra, gaming | mise (pacman, AUR, Flatpak) | | | yes | yes | Arch Linux desktop — full setup with paru + flatpak |
+| `debian-server` | core | mise (apt) | | | | | Debian/Ubuntu server — CLI tools only |
 | `devpod` | core, dev, ai | mise | yes | yes | | | Work devpod with pinned mise tools and image or project runtimes |
 | `devpod-slim` | core, dev, ai | mise | yes | yes | | | Compatibility alias for devpod |
-| `silverblue` | core, core-extra, container, dev, dev-extra, dev-toolchains, experiment, ai, hardware, ui, ui-extra, gaming | brew, rpm-ostree, flatpak, appimage | | | yes | | Fedora Silverblue/Bazzite — immutable desktop |
 
-Package categories behind each tag are described in `AGENTS.md`.
+See [mise provisioning](docs/mise-package-proposal.md) for package declarations, upgrades and migration steps. Interactive `rm` now deletes files directly.
 
 ## Encrypted Configs
 

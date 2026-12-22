@@ -12,8 +12,6 @@
 {{- $defaultProfile := "" -}}
 {{- if eq .chezmoi.os "darwin" -}}
 {{-   $defaultProfile = "macos-work" -}}
-{{- else if stat "/run/ostree-booted" -}}
-{{-   $defaultProfile = "silverblue" -}}
 {{- else if stat "/etc/arch-release" -}}
 {{-   $defaultProfile = "arch-desktop" -}}
 {{- else if stat "/etc/debian_version" -}}
@@ -43,6 +41,7 @@
 {{- /* Everything else about the profile (tags, work, de, backup, ...) is read
      live from profiles.yaml by templates via `index .profiles .profile`, so it
      follows the repo without a re-init. Only encryption must be known here. */ -}}
+{{- if not (hasKey $profiles $profile) }}{{ fail (printf "Unsupported profile %q" $profile) }}{{ end -}}
 {{- $wantsDecrypt := or (get (index $profiles $profile) "decrypt") false -}}
 
 {{- /* Enable encryption when the profile declares it. run_before_01-decrypt ensures the

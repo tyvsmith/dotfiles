@@ -1,18 +1,46 @@
-{{- $p := index .profiles .profile -}}
-{{- if and (hasKey $p "mise") $p.mise -}}
-# Generated from .chezmoidata/packages.yaml (packages with a `mise:` backend).
-# chezmoi owns this file (`mise use -g` writes config.toml instead). Versions
-# are pinned by the repo's mise-packages.lock, merged into ~/.config/mise/mise.lock.
+{{ $p := index .profiles .profile -}}
+{{ if or (get $p "devpod") (eq .profile "debian-server") -}}
 [tools]
-{{- range includeTemplate "cascade-filter" (dict "root" $ "manager" "mise") | fromJson }}
-{{-   $version := get .pkg "mise_version" | default "latest" }}
-{{-   $opts := get .pkg "mise_opts" | default dict }}
-{{-   if $opts }}
-{{-     $fields := list (printf "version = %q" $version) }}
-{{-     range $k, $v := $opts }}{{ $fields = append $fields (printf "%s = %q" $k (toString $v)) }}{{ end }}
-{{ printf "%q" .name }} = { {{ join ", " $fields }} }  # {{ .key }}
-{{-   else }}
-{{ printf "%q" .name }} = {{ printf "%q" $version }}  # {{ .key }}
-{{-   end }}
-{{- end }}
+"github:atuinsh/atuin" = { version = "18.23.0", matching = "musl" }  # atuin
+"aqua:sharkdp/bat" = "0.26.1"  # bat
+"aqua:aristocratos/btop" = "1.4.7"  # btop
+"aqua:twpayne/chezmoi" = "2.72.2"  # chezmoi
+"aqua:direnv/direnv" = "2.37.1"  # direnv
+"aqua:muesli/duf" = "0.9.1"  # duf
+"aqua:bootandy/dust" = "1.2.6"  # dust
+"aqua:eza-community/eza" = "0.23.5"  # eza
+"aqua:sharkdp/fd" = "10.5.0"  # fd
+"aqua:junegunn/fzf" = "0.74.4"  # fzf
+"aqua:cli/cli" = "2.101.0"  # gh
+"aqua:dandavison/delta" = "0.19.2"  # git-delta
+"aqua:git-lfs/git-lfs" = "3.8.0"  # git-lfs
+"aqua:jqlang/jq" = "1.8.2"  # jq
+"aqua:jesseduffield/lazygit" = "0.65.1"  # lazygit
+"aqua:neovim/neovim" = "0.12.5"  # neovim
+"github:dalance/procs" = "0.14.12"  # procs
+"aqua:BurntSushi/ripgrep" = "15.2.0"  # ripgrep
+"aqua:chmln/sd" = "1.1.0"  # sd
+"aqua:starship/starship" = "1.26.0"  # starship
+"aqua:tealdeer-rs/tealdeer" = "1.9.0"  # tealdeer
+"aqua:tmux/tmux-builds" = "3.7c"  # tmux
+"aqua:ducaale/xh" = "0.26.2"  # xh
+"github:sxyazi/yazi" = { version = "26.9.1", matching = "musl" }  # yazi
+"aqua:mikefarah/yq" = "4.53.6"  # yq
+"aqua:ajeetdsouza/zoxide" = "0.10.0"  # zoxide
+{{ if get $p "devpod" -}}
+"aqua:Wilfred/difftastic" = "0.71.0"  # difftastic
+"github:fish-shell/fish-shell" = "4.9.3"  # fish
+"aqua:herdrdev/herdr" = "0.9.1"  # herdr
+"aqua:koalaman/shellcheck" = "0.11.0"  # shellcheck
+"aqua:tree-sitter/tree-sitter" = "0.25.10"  # tree-sitter-cli
+"aqua:jdx/usage" = "6.11.1"  # usage
+"aqua:astral-sh/uv" = "0.13.4"  # uv
+{{ end -}}
+{{ else if has "dev-toolchains" $p.tags -}}
+[tools]
+bun = "latest"
+go = "latest"
+java = "latest"
+node = "latest"
+rust = "latest"
 {{ end -}}

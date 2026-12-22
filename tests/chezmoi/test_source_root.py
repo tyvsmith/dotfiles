@@ -10,7 +10,7 @@ import tomllib
 import unittest
 
 REPO = Path(__file__).resolve().parents[2]
-PROFILES = ('arch-desktop', 'debian-server', 'devpod', 'devpod-slim', 'macos-work', 'silverblue')
+PROFILES = ('arch-desktop', 'debian-server', 'devpod', 'devpod-slim', 'macos-work')
 INSTRUCTION_LINKS = {
     '.codex/AGENTS.md': '.agents/AGENTS.md',
     '.codex/PROSE.md': '.agents/PROSE.md',
@@ -155,13 +155,19 @@ class SourceRootTest(unittest.TestCase):
                             subprocess.run(['bash', '-eu', '-c', line], check=True,
                                            env=os.environ | {
                                                'CHEZMOI_SOURCE_DIR': str(self.source / 'home')})
-                if profile in ('devpod', 'devpod-slim'):
-                    config = targets['.config/mise/conf.d/20-packages.toml']['contents']
-                    tools = tomllib.loads(config)['tools']
-                    pins = tomllib.loads(targets['.config/mise/mise.lock']['contents'])['tools']
-                    self.assertIn('github:fish-shell/fish-shell', tools)
+                config = tomllib.loads(targets['.config/mise/dotfiles/config.toml']['contents'])
+                tools = tomllib.loads(targets['.config/mise/conf.d/20-packages.toml']['contents'])['tools']
+                self.assertEqual(config['tools'], tools)
+                if profile in ('devpod', 'devpod-slim', 'debian-server'):
+                    pins = tomllib.loads(targets['.config/mise/dotfiles/mise.lock']['contents'])['tools']
                     self.assertLessEqual(tools.keys(), pins.keys())
-                    self.assertNotIn('brew bundle', targets['10-install-packages-homebrew.sh']['contents'])
+                if profile in ('devpod', 'devpod-slim'):
+                    self.assertIn('github:fish-shell/fish-shell', tools)
+                    self.assertNotIn('bootstrap', config)
+                else:
+                    packages = config['bootstrap']['packages']
+                    manager = {'arch-desktop': 'pacman', 'macos-work': 'brew', 'debian-server': 'apt'}[profile]
+                    self.assertIn(manager + ':fish', packages)
 
     def test_instruction_migration(self):
         self.chezmoi('init')
@@ -196,7 +202,7 @@ class SourceRootTest(unittest.TestCase):
         skill = REPO / '.claude/skills/add-package'
         self.assertTrue(skill.is_symlink())
         self.assertEqual(skill.resolve(), REPO / '.agents/skills/add-package')
-        self.assertTrue(os.access(skill / 'pkg-lookup', os.X_OK))
+        self.assertTrue((skill / 'SKILL.md').is_file())
 
     def test_punktfunk_requires_gaming_even_on_omarchy(self):
         self.chezmoi('init', profile='arch-desktop')
