@@ -10,6 +10,6 @@ set -euo pipefail
 source "${CHEZMOI_SOURCE_DIR:-$(chezmoi source-path)}/../scripts/lib/common.sh"
 
 export PATH="$HOME/.local/bin:$PATH"
-[[ -x "$HOME/.local/bin/fish" ]] || link_devpod_fish
+[[ -x "$HOME/.local/bin/fish" ]] || ensure_devpod_fish
 configure_fish_login_shell "$HOME/.local/bin/fish"
 {{ end -}}

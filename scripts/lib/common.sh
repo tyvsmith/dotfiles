@@ -29,23 +29,21 @@ ensure_brew_in_path() {
   require_cmd brew
 }
 
-# Follow mise upgrades even after prune removes the original Fish version.
-link_devpod_fish() {
-  local install latest
+# Follow the global selection across upgrades, even with newer project versions.
+ensure_devpod_fish() {
+  local install shell
+  mise -C / install --yes github:fish-shell/fish-shell
   install="$(mise -C / where github:fish-shell/fish-shell)"
-  latest="${install%/*}/latest/fish"
-  [[ -x "$latest" ]] || fail "Missing mise Fish at $latest"
-  ln -sfn "$latest" "$HOME/.local/bin/fish"
+  shell="${install%/*}/global/fish"
+  # Older mise releases only have latest. Never register a different version.
+  [[ -x "$shell" ]] || shell="${install%/*}/latest/fish"
+  [[ -x "$shell" && "$shell" -ef "$install/fish" ]] || fail "Update mise to link the selected Fish at $install/fish"
+  mkdir -p "$HOME/.local/bin"
+  ln -sfn "$shell" "$HOME/.local/bin/fish"
 }
 
 # Register fish in /etc/shells and make it the login shell.
-# Two callers: run_onchange_59-configure-fish-shell runs once per content
-# change on every machine, after the package managers have installed fish;
-# run_after_90-devpod-shell is devpod-only and runs on every apply, because a
-# devpod restart resets /etc/shells and the login shell. Quiet when there is
-# nothing to do so the every-apply caller does not spam the log.
-# Privileged steps go through `sudo -n`; without passwordless sudo the manual
-# command is printed and the function returns 0.
+# Devpods register before the full install and again on restart.
 configure_fish_login_shell() {
   local fish_path="" p user
   user="$(whoami)"

@@ -18,8 +18,8 @@ if ! mise bootstrap packages apply --help >/dev/null 2>&1; then
 fi
 
 {{ if get $p "devpod" -}}
-mise install --yes github:fish-shell/fish-shell
-link_devpod_fish
+ensure_devpod_fish
+configure_fish_login_shell "$HOME/.local/bin/fish"
 {{ else if eq .profile "debian-server" -}}
 mise bootstrap packages apply --manager apt --update --yes
 {{ else if eq .profile "macos-work" -}}
