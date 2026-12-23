@@ -18,23 +18,22 @@ hl = {
   dsp = { focus = function(action) return action end },
 }
 o = { window = function() end }
-require("hypr.monitors")
-require("hypr.windows")
-assert(next(starts) == nil and next(events) == nil, "declarations must not start trackers")
 local policy = require("hypr.launch_policy")
--- Exercise the real config entrypoint, stubbing only unrelated desktop setup.
-for _, name in ipairs({ "default.hypr.omarchy", "default.hypr.toggles",
-  "hypr.input", "hypr.bindings", "hypr.looknfeel", "hypr.autostart",
-  "hypr.hlsovpp", "hypr.omacontrol" }) do
-  package.loaded[name] = true
+package.preload["hypr.hlsovpp"] = function() return true end
+package.preload["hypr.omacontrol"] = function() return true end
+package.preload["default.hypr.toggles"] = function()
+  assert(package.loaded["hypr.omacontrol"], "monitor overrides must precede toggles")
+  assert(not launch_policy, "start launch policy after toggles")
+  return true
 end
-local load_file = dofile
-dofile = function(path)
-  if path:match("/default/hypr/bootstrap.lua$") then return end
-  return load_file(path)
+local setup = policy.setup
+policy.setup = function()
+  assert(next(starts) == nil and next(events) == nil, "declarations must not start trackers")
+  return setup()
 end
-dofile("home/dot_config/hypr/hyprland.lua")
-dofile = load_file
+dofile(arg[1])
+policy.setup = setup
+assert(package.loaded["hypr.hlsovpp"] and package.loaded["default.hypr.toggles"])
 assert(launch_policy == policy, "publish the launcher interface")
 policy.setup()
 assert(starts.hdr == 1 and starts.dnd == 1, "initialize each tracker once")
