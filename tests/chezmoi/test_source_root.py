@@ -231,10 +231,10 @@ class SourceRootTest(unittest.TestCase):
         setup = ('require("hypr.windows")\n'
                  'launch_policy = require("hypr.launch_policy").setup()\n')
         panels = 'require("hypr.hlsovpp")\nrequire("hypr.omacontrol")\n'
-        upstream = '-- upstream change\nrequire("hypr.input")\n'
-        self.stock.write_text(monitors + toggles)
+        upstream = '-- upstream change\nrequire("hypr.looknfeel")\n'
+        self.stock.write_text(monitors + upstream + toggles)
         self.chezmoi('apply', str(self.entry))
-        self.assertEqual(self.entry.read_text(), monitors + setup + panels + toggles)
+        self.assertEqual(self.entry.read_text(), monitors + setup + upstream + panels + toggles)
         self.entry.write_text(monitors + upstream + panels + toggles + setup)
         for _ in range(2):
             self.chezmoi('apply', str(self.entry))
