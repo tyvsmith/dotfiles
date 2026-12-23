@@ -9,7 +9,7 @@ HYPR_WORKSPACE=6 HYPR_FULLSCREEN=1 HYPR_HDR=1 HYPR_DND=1 scb -- command
 - read launch controls through `hypr/launch_options.lua`; keep autostart identity and scope fallback there too
 - apply workspace/fullscreen once through `placement.lua`; preserve later manual changes
 - register HDR outputs in `monitors.lua` and managed apps in `windows.lua` through `launch_policy.lua`
-- start placement, HDR, and DND once through `launch_policy.setup()` at the end of `hyprland.lua`
+- start placement, HDR, and DND once through `launch_policy.setup()` in `autostart.lua` before panel overrides and display toggles
 - keep HDR while a local ScopeBuddy launch lives, including on another workspace
 - keep the existing pre-launch wait so the game sees HDR before probing display capabilities
 - release only the exiting launch; restore SDR after all local demand ends
