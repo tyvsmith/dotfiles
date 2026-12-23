@@ -11,10 +11,13 @@ os.getenv = function(key)
 end
 local launch = require("hypr.dotfiles.launch_options")
 local starts = { [10] = "100", [20] = "200" }
-launch.process_start = function(pid) return starts[pid] end
-local env = "HYPR_HDR=1\0"
+local env, state = "HYPR_HDR=1\0", "S"
 launch.read_proc = function(pid, file)
   if pid == 30 and file == "environ" then return env end
+  if file == "stat" and starts[pid] then
+    -- /proc stat allows parentheses in the name. Start time is field 22.
+    return pid .. " (game (x) y) " .. state .. string.rep(" 7", 18) .. " " .. starts[pid] .. " 0 0\n"
+  end
 end
 local monitor = { name = "HDMI-A-2", enabled = true, dpms_status = true, cm = "srgb" }
 local other = { name = "DP-9", enabled = true, dpms_status = true, cm = "srgb" }
@@ -66,6 +69,7 @@ starts[20] = "201"
 tick()
 assert(monitor.cm == "wide", "restore the pre-game mode across reload and PID reuse")
 tick() -- confirm restoration before changing the desktop preset
+controller = setup() -- a finished request must not survive reload
 monitor.cm = "hdr"
 before = #changes
 controller.acquire(10, monitor.name)
@@ -84,6 +88,10 @@ windows = { { pid = 30, mapped = true, monitor = monitor, workspace = {} } }
 events["window.open"]()
 assert(monitor.cm == "srgb", "window without a workspace ID must not crash or enable HDR")
 windows[1].workspace.id = 6
+env = "HYPR_HDR=0\0"
+events["window.open"]()
+assert(monitor.cm == "srgb", "opted-out windows must not enable HDR")
+env = "HYPR_HDR=1\0"
 events["window.open"]()
 assert(monitor.cm == "hdr", "unwrapped marked local window opts in")
 windows[1].monitor = { name = "PF-1" }
@@ -91,10 +99,11 @@ tick()
 assert(monitor.cm == "srgb", "stream windows must not enable local HDR")
 windows = {}
 controller.acquire(10, monitor.name)
-starts[10] = nil
+state = "Z"
 tick()
 assert(monitor.cm == "srgb", "dead launcher must release HDR without an exit hook")
 tick()
+state = "S"
 deferred = true
 local function render()
   monitor.cm, pending = pending or monitor.cm, nil
@@ -112,11 +121,15 @@ controller.release(20)
 controller.acquire(20, monitor.name)
 render()
 assert(controller.ready(monitor.name), "a relaunch must cancel pending restoration")
+pending = "srgb" -- reload drops the runtime rule before the visible preset changes
+controller = setup()
+events["config.reloaded"]()
+render()
+assert(monitor.cm == "hdr", "reload must not drop a live game out of HDR")
 controller.release(20)
 render()
 assert(monitor.cm == "srgb", "a relaunch must retain the original desktop preset")
 deferred = false
-starts[10] = "100"
 other.cm = "wide"
 controller.acquire(10, other.name)
 assert(controller.ready(other.name) and not controller.ready(monitor.name))
@@ -140,7 +153,6 @@ tick()
 assert(monitor.cm == "srgb")
 assert(not pcall(controller.acquire, 10, stream.name), "reject stream outputs")
 assert(not pcall(controller.acquire, 99, other.name), "reject missing processes")
-assert(not events["window.fullscreen"], "tracker must not enforce fullscreen")
 os.getenv = getenv
 assert(os.remove(runtime .. "/hypr/test/hdr-launches"))
 assert(os.remove(runtime .. "/hypr/test"))

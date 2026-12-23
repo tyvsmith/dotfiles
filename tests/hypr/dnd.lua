@@ -1,6 +1,8 @@
 package.path = "home/dot_config/?.lua;" .. package.path
 local opted = true
-package.loaded["hypr.dotfiles.launch_options"] = { read = function() return { dnd = opted } end }
+require("hypr.dotfiles.launch_options").read_proc = function(pid, file)
+  if file == "environ" then return "HYPR_DND=" .. (opted and "1" or "0") .. "\0" end
+end
 local monitor = { name = "DP-1", enabled = true, dpms_status = true,
   position = { x = 100, y = 0 }, mode = { width = 1280, height = 720 },
   active_workspace = { id = 6 } }

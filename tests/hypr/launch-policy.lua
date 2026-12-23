@@ -24,12 +24,14 @@ o = { window = noop, rebind = noop, bind = function() bound = true end }
 -- Keep optional plugins in the user's home out of the offline test.
 local getenv = os.getenv
 os.getenv = function(key) return key == "HOME" and "/dev/null" or getenv(key) end
-package.loaded["hypr.hlsovpp"] = true
+local panel = false
+package.preload["hypr.hlsovpp"] = function() panel = true end
 local policy = require("hypr.dotfiles.launch_policy")
 assert(next(starts) == nil and next(events) == nil, "declarations must not start trackers")
 require("hypr.dotfiles")
 os.getenv = getenv
 assert(bound, "register personal key bindings")
+assert(panel, "load the panel-owned overview settings")
 assert(lan_mouse.enter and lan_mouse.leave, "publish LAN Mouse hooks")
 assert(launch_policy == policy, "publish the launcher interface")
 policy.setup()

@@ -143,6 +143,8 @@ class SourceRootTest(unittest.TestCase):
                              '.config/punktfunk/hooks.json',
                              '.config/systemd/user/punktfunk-host.service.d/steam-controller.conf'):
                     self.assertEqual(name in targets, profile == 'arch-desktop')
+                for name in ('monitors', 'input', 'bindings', 'looknfeel', 'autostart', 'omacontrol'):
+                    self.assertNotIn(f'.config/hypr/{name}.lua', targets.keys())
                 # ~/.devpod is devpod platform state on the pod; only the Mac writes there.
                 devpod_paths = {name for name in targets if name.split('/')[0] == '.devpod'}
                 self.assertEqual(devpod_paths, {'.devpod', '.devpod/personal.devpod.yaml'}
@@ -246,7 +248,6 @@ class SourceRootTest(unittest.TestCase):
         targets = json.loads(self.chezmoi('dump', '--exclude', 'externals',
                                         '--format', 'json', overrides=overrides))
         self.assertIn('.config/hypr/hlsovpp.lua', targets)
-        self.assertNotIn('.config/hypr/omacontrol.lua', targets)
         for name in ('.local/bin/punktfunk-restore-audio',
                      '.config/punktfunk/hooks.json',
                      '.local/share/overrides/bin/punktfunk-gamescope',
