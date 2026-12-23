@@ -56,6 +56,7 @@ out. Streamed launches skip these hooks. An unwrapped local window with
 
 - finish active games and back up `~/.config/hypr` before switching
 - compare local edits, then restore Omarchy's stock `hyprland.lua`, `monitors.lua`, `input.lua`, `bindings.lua`, `looknfeel.lua` and `autostart.lua` together so old modules cannot run twice
+- stop before applying if the entrypoint still imports `hypr.windows` or `hypr.launch_policy`, or if `monitors.lua` still registers a monitor with the old controller
 - keep a named rule for each gaming connector in the unmanaged `~/.config/hypr/monitors.lua` before applying. Hyprland merges partial updates by output name. A wildcard or description alone can lose geometry when HDR starts
 - preserve panel settings and let OmaControl add its import when saving settings. The personal scrolling layout, column width, single-column fullscreen and workspace animation settings load last and override those panel controls
 - apply the new tree and check that `require("hypr.dotfiles")` appears once at the end
@@ -63,8 +64,15 @@ out. Streamed launches skip these hooks. An unwrapped local window with
 - verify a local HDR game, overlapping launches, exit, reload and wake, then a concurrent Punktfunk stream. Check actual HDR signaling as well as the reported preset
 
 For example, on the current desktop the gaming connector is `DP-1`. Use the
-name from `hyprctl monitors` in the local rule after restoring stock monitors.lua. Keep scale and position in the display panel.
+name from `hyprctl monitors` in the local rule after restoring stock monitors.lua. Match the local mode, position and scale to the panel. After a fresh login,
+check `printenv GDK_SCALE` in a new terminal and repeat the geometry check.
+Omarchy sets `render.cm_auto_hdr = 0`. Verify with `hyprctl getoption render:cm_auto_hdr`
+if fullscreen content changes HDR signaling.
 
 ```lua
-hl.monitor({ output = "DP-1", bitdepth = 10, vrr = 2, sdrbrightness = 1.35 })
+hl.env("GDK_SCALE", "1")
+hl.monitor({
+  output = "DP-1", mode = "preferred", position = "0x0", scale = 1,
+  bitdepth = 10, vrr = 2, sdrbrightness = 1.35,
+})
 ```
