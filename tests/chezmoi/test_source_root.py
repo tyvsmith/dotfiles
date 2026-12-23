@@ -232,13 +232,14 @@ class SourceRootTest(unittest.TestCase):
                  'launch_policy = require("hypr.launch_policy").setup()\n')
         panels = 'require("hypr.hlsovpp")\nrequire("hypr.omacontrol")\n'
         upstream = '-- upstream change\nrequire("hypr.looknfeel")\n'
+        block = "-- BEGIN dotfiles\n" + setup + panels + "-- END dotfiles\n"
         self.stock.write_text(monitors + upstream + toggles)
         self.chezmoi('apply', str(self.entry))
-        self.assertEqual(self.entry.read_text(), monitors + setup + upstream + panels + toggles)
+        self.assertEqual(self.entry.read_text(), monitors + upstream + block + toggles)
         self.entry.write_text(monitors + upstream + panels + toggles + setup)
         for _ in range(2):
             self.chezmoi('apply', str(self.entry))
-            self.assertEqual(self.entry.read_text(), monitors + setup + upstream + panels + toggles)
+            self.assertEqual(self.entry.read_text(), monitors + upstream + block + toggles)
         for invalid in (monitors, monitors + toggles * 2, toggles + monitors):
             self.entry.write_text(invalid)
             with self.assertRaises(subprocess.CalledProcessError):
