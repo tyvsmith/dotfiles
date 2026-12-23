@@ -23,7 +23,7 @@ tray_app_on_start("flatpak run com.core447.StreamController -b")
 tray_app_on_start("lan-mouse")
 
 -- Omarchy loads this after monitors and before display toggles.
--- Apply the HDR baseline before panel rules so saved monitor choices win.
+-- Panel rules can override geometry and VRR. hdr.lua retains control of color mode.
 require("hypr.windows")
 launch_policy = require("hypr.launch_policy").setup()
 require("hypr.hlsovpp")
