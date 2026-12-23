@@ -1,6 +1,6 @@
 -- lan_mouse.lua -- swap in a second set of input options while lan-mouse has
 -- the cursor on a client, and swap them back on return. Usage: see
--- hypr/input.lua.
+-- hypr/dotfiles/input.lua.
 --
 -- Only lan-mouse knows when the cursor crosses (Hyprland gets no event; the
 -- barrier is a persistent 1px layer), so its enter/leave hooks drive the

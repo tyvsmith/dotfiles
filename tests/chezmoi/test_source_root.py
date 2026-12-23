@@ -42,6 +42,12 @@ class SourceRootTest(unittest.TestCase):
         self.config.write_text('')
         self.dest = self.root / 'destination'
         self.dest.mkdir()
+        # Arch renders also run on CI without Omarchy installed.
+        self.entry = self.dest / '.config/hypr/hyprland.lua'
+        self.entry.parent.mkdir(parents=True)
+        self.stock = self.root / 'config/hypr/hyprland.lua'
+        self.stock.parent.mkdir(parents=True)
+        self.stock.write_text('require("hypr.monitors")\nrequire("default.hypr.toggles")\n')
 
     def chezmoi(self, *args, profile='debian-server', overrides=None):
         command = [
@@ -52,7 +58,8 @@ class SourceRootTest(unittest.TestCase):
         if overrides:
             command += ['--override-data', json.dumps(overrides)]
         result = subprocess.run(command + list(args), check=True, capture_output=True,
-                                text=True, env=os.environ | {'DOTFILES_PROFILE': profile})
+                                text=True, env=os.environ | {'DOTFILES_PROFILE': profile,
+                                                       'OMARCHY_PATH': str(self.root)})
         return result.stdout
 
     def test_worktree_data_and_templates_are_outside_source(self):
@@ -131,11 +138,13 @@ class SourceRootTest(unittest.TestCase):
                     self.assertEqual(entry['linkname'], 'scb.conf')
                 for name in ('.local/bin/hypr-monitor-scale',
                              '.config/hypr/hlsovpp.lua',
-                             '.config/hypr/omacontrol.lua',
+                             '.config/hypr/dotfiles.lua',
                              '.local/bin/punktfunk-restore-audio',
                              '.config/punktfunk/hooks.json',
                              '.config/systemd/user/punktfunk-host.service.d/steam-controller.conf'):
                     self.assertEqual(name in targets, profile == 'arch-desktop')
+                for name in ('monitors', 'input', 'bindings', 'looknfeel', 'autostart', 'omacontrol'):
+                    self.assertNotIn(f'.config/hypr/{name}.lua', targets.keys())
                 # ~/.devpod is devpod platform state on the pod; only the Mac writes there.
                 devpod_paths = {name for name in targets if name.split('/')[0] == '.devpod'}
                 self.assertEqual(devpod_paths, {'.devpod', '.devpod/personal.devpod.yaml'}
@@ -217,6 +226,21 @@ class SourceRootTest(unittest.TestCase):
         self.assertEqual(skill.resolve(), REPO / '.agents/skills/add-package')
         self.assertTrue((skill / 'SKILL.md').is_file())
 
+    def test_hyprland_appends_one_import_and_preserves_panel_edits(self):
+        self.chezmoi('init', profile='arch-desktop')
+        panel = self.entry.parent / 'hlsovpp.lua'
+        paths = str(self.entry), str(panel)
+        loader = 'require("hypr.dotfiles")\n'
+        self.chezmoi('apply', *paths)
+        self.assertEqual(self.entry.read_text(), self.stock.read_text() + loader)
+        self.assertTrue(panel.read_text())
+        panel.write_text('-- panel edit\n')
+        self.entry.write_text(self.entry.read_text() + '-- upstream change\n')
+        for _ in range(2):
+            self.chezmoi('apply', '--force', *paths)
+            self.assertEqual(self.entry.read_text(), self.stock.read_text() + '-- upstream change\n' + loader)
+            self.assertEqual(panel.read_text(), '-- panel edit\n')
+
     def test_punktfunk_requires_gaming_even_on_omarchy(self):
         self.chezmoi('init', profile='arch-desktop')
         overrides = {'profiles': {'arch-desktop': {
@@ -224,7 +248,6 @@ class SourceRootTest(unittest.TestCase):
         targets = json.loads(self.chezmoi('dump', '--exclude', 'externals',
                                         '--format', 'json', overrides=overrides))
         self.assertIn('.config/hypr/hlsovpp.lua', targets)
-        self.assertIn('.config/hypr/omacontrol.lua', targets)
         for name in ('.local/bin/punktfunk-restore-audio',
                      '.config/punktfunk/hooks.json',
                      '.local/share/overrides/bin/punktfunk-gamescope',

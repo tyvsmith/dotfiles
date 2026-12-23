@@ -11,7 +11,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "home/dot_config/scopebuddy"
 KEYS = ["MANGOHUD", "MANGOHUD_CONFIG", "MANGOHUD_FPS_LIMIT",
-        "MANGOHUD_CONFIGFILE", "NVPRESENT_ENABLE_SMOOTH_MOTION", "HYPR_HDR", "HYPR_WORKSPACE",
+        "MANGOHUD_CONFIGFILE", "NVPRESENT_ENABLE_SMOOTH_MOTION",
+        "HYPR_HDR", "HYPR_HDR_OUTPUT", "HYPR_WORKSPACE", "HYPR_FULLSCREEN", "HYPR_DND",
         "PROTON_DLSS_UPGRADE", "PROTON_LOG_DIR", "PROTON_ENABLE_WAYLAND", "DXVK_HDR",
         "VKD3D_CONFIG", "TRIAL_VALUE", "TRIAL_EMPTY"]
 RECORDER = """#!/usr/bin/env python3
@@ -46,12 +47,16 @@ sys.exit(subprocess.call(sys.argv[sys.argv.index("--") + 1:]))
         path.write_text(body)
         path.chmod(0o755)
 
-    def display(self, stream=False):
+    def display(self, stream=False, idle_tablet=False):
         monitors = [dict(name="PF-1" if stream else "DP-1", focused=True,
                          disabled=False, width=5120, height=2160,
                          refreshRate=120 if stream else 165.0)]
+        if idle_tablet:
+            monitors[0]["focused"] = False
+            monitors.append(dict(monitors[0], name="PF-1", focused=True))
         self.write_bin("hyprctl", "#!/bin/sh\ncat <<'JSON'\n" + json.dumps(monitors) + "\nJSON\n")
-        self.write_bin("punktfunk-host", '#!/bin/sh\nprintf \'{"data":{"active_sessions":1}}\\n\'\n')
+        status = json.dumps({"data": {"active_sessions": int(stream)}})
+        self.write_bin("punktfunk-host", f"#!/bin/sh\necho '{status}'\n")
 
     def launch(self, config="", extra_env=None, expect_ok=True):
         (self.config / "games/test.conf").write_text("APP_ID=123\n" + config)
@@ -61,7 +66,7 @@ command="$GAME_COMMAND"
 source "$SCB_CONFIGDIR/scb.conf" || exit
 export CAP="$fps_cap" ARGS="$SCB_GAMESCOPE_ARGS" MODE="$mode"
 python3 -c 'import json,os; print(json.dumps({k:os.environ.get(k) for k in ["CAP","ARGS","MODE"] + ''' + json.dumps(KEYS) + '''}))' || exit
-pre_command() { :; }
+pre_command() { echo pre-hook >&2; }
 if [[ $mode == gamescope ]]; then
     eval "gamescope $SCB_GAMESCOPE_ARGS -- $command"
 else
@@ -77,8 +82,60 @@ fi
         self.compositor = records[1] if len(records) == 3 else None
         return records[0], records[-1]
 
+    def test_hdr_hooks_use_the_display_selected_at_launch(self):
+        monitors = [dict(name=name, focused=name == "HDMI-A-2", width=1920,
+                         height=1080, refreshRate=120) for name in ("DP-3", "HDMI-A-2", "PF-1")]
+        self.write_bin("hyprctl", """#!/bin/sh
+if [ "$1" = eval ]; then
+    echo "$2" >> "$HOME/hooks"
+    if echo "$2" | grep -q ready && [ "$(grep -c ready "$HOME/hooks")" -lt "${READY_AFTER:-2}" ]; then
+        echo pending
+    else
+        echo ok
+    fi
+else
+    cat <<'JSON'
+""" + json.dumps(monitors) + "\nJSON\nfi\n")
+        def run(**env):
+            (self.root / "hooks").write_text("")
+            code = subprocess.run(["bash", "-ec", """
+source "$SCB_CONFIGDIR/common.sh"
+sleep() { :; }
+_scb_steam() { :; }
+display_init
+apply_desktop_defaults
+trap "$SCB_POST_COMMAND" EXIT
+# ScopeBuddy tolerates hook failures unless the hook explicitly exits.
+eval "$SCB_PRE_COMMAND" || :
+echo game >> "$HOME/hooks"
+"""], env=self.env | env, capture_output=True, timeout=5).returncode
+            return code, (self.root / "hooks").read_text().splitlines()
+        code, hooks = run(READY_AFTER="99")
+        self.assertNotEqual(code, 0)
+        self.assertNotIn("game", hooks)
+        self.assertIn("release", hooks[-1])
+        self.assertEqual(run(HYPR_HDR="0"), (0, ["game"]))
+        code, hooks = run()
+        self.assertEqual(code, 0)
+        acquire, *polls, game, release = hooks
+        self.assertEqual(game, "game")
+        self.assertGreaterEqual(len(polls), 2)
+        self.assertRegex(acquire, r"^launch_policy\.hdr\.acquire\([1-9]\d*, 'HDMI-A-2'\)$")
+        pid = acquire.split("(")[1].split(",")[0]
+        # hyprctl reports success for a bare false result. Lua must assert readiness.
+        self.assertEqual(polls[-1], "assert(launch_policy.hdr.ready('HDMI-A-2'))")
+        self.assertEqual(release, f"launch_policy.hdr.release({pid})")
+
+    def test_idle_tablet_does_not_capture_a_local_launch(self):
+        self.display(idle_tablet=True)
+        _, child = self.launch()
+        self.assertEqual(child["env"]["HYPR_HDR_OUTPUT"], "DP-1")
+
     def test_nested_has_one_hud_and_game_only_smooth_motion(self):
         parent, child = self.launch()
+        self.assertEqual({k: v for k, v in child["env"].items() if k.startswith("HYPR_")}, {
+            "HYPR_HDR": "1", "HYPR_HDR_OUTPUT": "DP-1", "HYPR_DND": "1",
+            "HYPR_FULLSCREEN": "1", "HYPR_WORKSPACE": "6"})
         self.assertEqual(parent["MANGOHUD"], "0")
         self.assertIsNone(parent["NVPRESENT_ENABLE_SMOOTH_MOTION"])
         self.assertIn("-r 165", parent["ARGS"])
@@ -94,6 +151,7 @@ fi
     def test_native_reads_appearance_and_owns_cap(self):
         parent, child = self.launch("mode=native\n", {"MANGOHUD_CONFIG": "position=top-right", "MANGOHUD_FPS_LIMIT": "30"})
         self.assertEqual(parent["ARGS"], "")
+        self.assertIn("pre-hook", self.stderr)
         self.assertEqual(child["env"]["MANGOHUD"], "1")
         self.assertEqual(child["env"]["MANGOHUD_CONFIG"], "read_cfg,position=top-right,fps_limit=161")
         self.assertIsNone(child["env"]["MANGOHUD_FPS_LIMIT"])

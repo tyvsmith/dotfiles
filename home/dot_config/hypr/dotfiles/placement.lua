@@ -8,7 +8,7 @@ function M.manage(class)
   managed[class] = true
 end
 
-local launch = require("hypr.launch_options")
+local launch = require("hypr.dotfiles.launch_options")
 
 -- Return true when dynamic placement owns this event, including silent no-ops.
 function M.place_from_env(window)

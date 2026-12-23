@@ -1,46 +1,44 @@
 package.path = "home/dot_config/?.lua;" .. package.path
 local starts, rules, events = {}, {}, {}
 local hdr = { acquire = function() end, release = function() end, ready = function() end }
-package.loaded["hypr.hdr"] = { setup = function(monitors)
+package.loaded["hypr.dotfiles.hdr"] = { setup = function()
   starts.hdr = (starts.hdr or 0) + 1
-  assert(#monitors == 1 and monitors[1].output == "DP-1")
   return hdr
 end }
-package.loaded["hypr.dnd"] = { setup = function() starts.dnd = (starts.dnd or 0) + 1 end }
+package.loaded["hypr.dotfiles.dnd"] = { setup = function() starts.dnd = (starts.dnd or 0) + 1 end }
+local function noop() end
+local bound = false
 hl = {
-  env = function() end, config = function() end,
+  plugin = {}, config = noop, unbind = noop, curve = noop, animation = noop,
+  get_loaded_plugins = function() return {} end,
   on = function(event, fn)
+    if event == "hyprland.start" then return end
     assert(not events[event], "duplicate event handler: " .. event)
     events[event] = fn
   end,
   get_active_workspace = function() return { id = 1 } end,
   dispatch = function(action) rules[#rules + 1] = action end,
-  dsp = { focus = function(action) return action end },
+  dsp = { focus = function(action) return action end, layout = noop, window = { move = noop } },
 }
-o = { window = function() end }
-require("hypr.monitors")
-require("hypr.windows")
+o = { window = noop, rebind = noop, bind = function() bound = true end }
+-- Keep optional plugins in the user's home out of the offline test.
+local getenv = os.getenv
+os.getenv = function(key) return key == "HOME" and "/dev/null" or getenv(key) end
+local panel = false
+package.preload["hypr.hlsovpp"] = function() panel = true end
+local policy = require("hypr.dotfiles.launch_policy")
 assert(next(starts) == nil and next(events) == nil, "declarations must not start trackers")
-local policy = require("hypr.launch_policy")
--- Exercise the real config entrypoint, stubbing only unrelated desktop setup.
-for _, name in ipairs({ "default.hypr.omarchy", "default.hypr.toggles",
-  "hypr.input", "hypr.bindings", "hypr.looknfeel", "hypr.autostart",
-  "hypr.hlsovpp", "hypr.omacontrol" }) do
-  package.loaded[name] = true
-end
-local load_file = dofile
-dofile = function(path)
-  if path:match("/default/hypr/bootstrap.lua$") then return end
-  return load_file(path)
-end
-dofile("home/dot_config/hypr/hyprland.lua")
-dofile = load_file
+require("hypr.dotfiles")
+os.getenv = getenv
+assert(bound, "register personal key bindings")
+assert(panel, "load the panel-owned overview settings")
+assert(lan_mouse.enter and lan_mouse.leave, "publish LAN Mouse hooks")
 assert(launch_policy == policy, "publish the launcher interface")
 policy.setup()
 assert(starts.hdr == 1 and starts.dnd == 1, "initialize each tracker once")
 assert(policy.hdr == hdr, "expose HDR readiness and ownership through the policy")
 assert(events["window.open"], "initialize placement")
-local options = require("hypr.launch_options")
+local options = require("hypr.dotfiles.launch_options")
 options.read = function() return {} end
 options.is_startup = function() return false end
 events["window.open"]({ address = "0x123", class = "Beeper", pid = 123,

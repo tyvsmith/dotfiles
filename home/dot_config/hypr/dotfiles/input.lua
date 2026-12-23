@@ -2,11 +2,11 @@
 -- See https://wiki.hypr.land/Configuring/Basics/Variables/#input
 
 -- lan-mouse: Mac-friendly keyboard/mouse while the cursor is on the Mac client;
--- the mechanics are in hypr/lan_mouse.lua. The global is the hook target in
+-- the mechanics are in hypr/dotfiles/lan_mouse.lua. The global is the hook target in
 -- ~/.config/lan-mouse/config.toml:
 --   enter_hook = "hyprctl eval 'lan_mouse.enter()'"
 --   leave_hook = "hyprctl eval 'lan_mouse.leave()'"
-lan_mouse = require("hypr.lan_mouse").setup({
+lan_mouse = require("hypr.dotfiles.lan_mouse").setup({
   -- altwin:swap_alt_win: Alt/Super in the Mac's Option/Cmd positions.
   kb_options     = "altwin:swap_alt_win",
   natural_scroll = true,
