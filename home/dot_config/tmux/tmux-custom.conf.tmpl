@@ -74,6 +74,8 @@ set -g @resurrect-capture-pane-contents 'on'
 set -g @continuum-restore 'off'
 set -g @resurrect-strategy-nvim 'session'
 
+source-file -q ~/.config/tmux/omarchy-theme.conf
+
 set -g @plugin fabioluciano/tmux-powerkit
 
 set -g @powerkit_plugins "group(cpu,memory,loadavg),group(git,github),hostname"
