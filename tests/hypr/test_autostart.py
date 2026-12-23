@@ -18,7 +18,7 @@ class AutostartIdentity(unittest.TestCase):
                         if command:match(" beeper$") then print(command) end
                     end,
                 }
-                dofile("home/dot_config/hypr/autostart.lua")
+                dofile("home/dot_config/hypr/dotfiles/autostart.lua")
             '''], cwd=ROOT, text=True,
         ).strip()
         self.assertTrue(command)
@@ -60,7 +60,7 @@ sys.exit(23)
                         self.assertNotIn(b"HYPR_AUTOSTART=1\0", Path(f"/proc/{pid}/environ").read_bytes())
                         result = subprocess.check_output(
                             ["lua", "-e", f'''
-                                local launch = dofile("home/dot_config/hypr/launch_options.lua")
+                                local launch = dofile("home/dot_config/hypr/dotfiles/launch_options.lua")
                                 print(launch.is_startup({pid}))
                             '''], cwd=ROOT, text=True, env=env,
                         ).strip()

@@ -1,6 +1,6 @@
 package.path = "home/dot_config/?.lua;" .. package.path
 local opted = true
-package.loaded["hypr.launch_options"] = { read = function() return { dnd = opted } end }
+package.loaded["hypr.dotfiles.launch_options"] = { read = function() return { dnd = opted } end }
 local monitor = { name = "DP-1", enabled = true, dpms_status = true,
   position = { x = 100, y = 0 }, mode = { width = 1280, height = 720 },
   active_workspace = { id = 6 } }
@@ -14,7 +14,7 @@ hl = {
   on = function(event, fn) events[event] = fn end,
   timer = function(fn) poll = fn end,
 }
-local dnd = require("hypr.dnd")
+local dnd = require("hypr.dotfiles.dnd")
 dnd.setup()
 local function assert_state(value)
   assert(commands[#commands] == "omarchy-shell notifications setDnd " .. value)

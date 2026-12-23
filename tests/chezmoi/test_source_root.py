@@ -138,7 +138,7 @@ class SourceRootTest(unittest.TestCase):
                     self.assertEqual(entry['linkname'], 'scb.conf')
                 for name in ('.local/bin/hypr-monitor-scale',
                              '.config/hypr/hlsovpp.lua',
-                             '.config/hypr/omacontrol.lua',
+                             '.config/hypr/dotfiles.lua',
                              '.local/bin/punktfunk-restore-audio',
                              '.config/punktfunk/hooks.json',
                              '.config/systemd/user/punktfunk-host.service.d/steam-controller.conf'):
@@ -224,40 +224,19 @@ class SourceRootTest(unittest.TestCase):
         self.assertEqual(skill.resolve(), REPO / '.agents/skills/add-package')
         self.assertTrue((skill / 'SKILL.md').is_file())
 
-    def test_hyprland_replaces_only_the_personal_block(self):
+    def test_hyprland_appends_one_import_and_preserves_panel_edits(self):
         self.chezmoi('init', profile='arch-desktop')
-        monitors = 'require("hypr.monitors")\n'
-        toggles = "require('default.hypr.toggles') -- display panel\n"
-        upstream = 'if enabled then\n\nrequire("hypr.looknfeel")\nend\n'
-        snippet = self.source / 'home/dot_config/hypr/.hyprland.lua'
-        block = snippet.read_text()
-        self.assertLess(block.index('require("hypr.windows")'), block.index('launch_policy ='))
-        self.stock.write_text(monitors + upstream + toggles)
-        self.chezmoi('apply', str(self.entry))
-        self.assertEqual(self.entry.read_text(), monitors + upstream + block + toggles)
-
-        # Replacing the snippet must preserve similar lines outside the block.
-        block = '-- BEGIN dotfiles\nif enabled then\n\nlocal nested = {{ 1, 2 }}\nend\n-- END dotfiles\n'
-        snippet.write_text(block)
+        panel = self.entry.parent / 'hlsovpp.lua'
+        paths = str(self.entry), str(panel)
+        loader = 'require("hypr.dotfiles")\n'
+        self.chezmoi('apply', *paths)
+        self.assertEqual(self.entry.read_text(), self.stock.read_text() + loader)
+        self.assertTrue(panel.read_text())
+        panel.write_text('-- panel edit\n')
+        self.entry.write_text(self.entry.read_text() + '-- upstream change\n')
         for _ in range(2):
-            self.chezmoi('apply', str(self.entry))
-            self.assertEqual(self.entry.read_text(), monitors + upstream + block + toggles)
-        for invalid in (monitors, monitors + toggles * 2, toggles + monitors):
-            self.entry.write_text(invalid)
-            with self.assertRaises(subprocess.CalledProcessError):
-                self.chezmoi('apply', '--force', str(self.entry))
-            self.assertEqual(self.entry.read_text(), invalid)
-
-    def test_hyprland_preserves_panel_edits(self):
-        self.chezmoi('init', profile='arch-desktop')
-        hypr = self.entry.parent
-        panels = [hypr / name for name in ('omacontrol.lua', 'hlsovpp.lua')]
-        self.chezmoi('apply', *map(str, panels))
-        for panel in panels:
-            self.assertTrue(panel.read_text())
-            panel.write_text('-- panel edit\n')
-        self.chezmoi('apply', '--force', *map(str, panels))
-        for panel in panels:
+            self.chezmoi('apply', '--force', *paths)
+            self.assertEqual(self.entry.read_text(), self.stock.read_text() + '-- upstream change\n' + loader)
             self.assertEqual(panel.read_text(), '-- panel edit\n')
 
     def test_punktfunk_requires_gaming_even_on_omarchy(self):
@@ -267,7 +246,7 @@ class SourceRootTest(unittest.TestCase):
         targets = json.loads(self.chezmoi('dump', '--exclude', 'externals',
                                         '--format', 'json', overrides=overrides))
         self.assertIn('.config/hypr/hlsovpp.lua', targets)
-        self.assertIn('.config/hypr/omacontrol.lua', targets)
+        self.assertNotIn('.config/hypr/omacontrol.lua', targets)
         for name in ('.local/bin/punktfunk-restore-audio',
                      '.config/punktfunk/hooks.json',
                      '.local/share/overrides/bin/punktfunk-gamescope',

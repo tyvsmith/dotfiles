@@ -1,5 +1,5 @@
 -- Focus owns automatic DND; no manual state is saved or restored.
-local launch = require("hypr.launch_options")
+local launch = require("hypr.dotfiles.launch_options")
 local M = {}
 
 local function wanted()

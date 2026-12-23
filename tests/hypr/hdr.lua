@@ -9,11 +9,11 @@ os.getenv = function(key)
   if key == "HYPRLAND_INSTANCE_SIGNATURE" then return "test" end
   return getenv(key)
 end
-local launch = require("hypr.launch_options")
+local launch = require("hypr.dotfiles.launch_options")
 local starts = { [10] = "100", [20] = "200" }
 launch.process_start = function(pid) return starts[pid] end
 launch.read = function(pid) return { hdr = pid == 30 } end
-local monitor = { name = "HDMI-A-2", enabled = true, dpms_status = true, cm = "srgb" }
+local monitor = { name = "DP-1", enabled = true, dpms_status = true, cm = "srgb" }
 local other = { name = "DP-9", enabled = true, dpms_status = true, cm = "srgb" }
 local stream = { name = "PF-1", enabled = true, dpms_status = true, cm = "srgb" }
 local connected = { monitor, other, stream }
@@ -24,7 +24,8 @@ hl = {
   on = function(event, callback) events[event] = callback end,
   timer = function(callback) tick = callback end,
   monitor = function(rule)
-    assert(rule.output == "HDMI-A-2" or rule.output == "DP-9", "touch only registered outputs")
+    assert(rule.output == "DP-1", "touch only the gaming output")
+    for k in pairs(rule) do assert(k == "output" or k == "cm", "only change color mode") end
     changes[#changes + 1] = rule
     for _, output in ipairs(connected) do
       if output.name == rule.output then output.cm = rule.cm end
@@ -32,21 +33,15 @@ hl = {
   end,
 }
 local function setup()
-  return dofile("home/dot_config/hypr/hdr.lua").setup({
-    { output = "HDMI-A-2", cm = "srgb" },
-    { output = "DP-9", cm = "srgb" },
-  })
+  return dofile("home/dot_config/hypr/dotfiles/hdr.lua").setup()
 end
 local controller = setup()
+monitor.cm = "wide"
+tick()
+assert(#changes == 0, "idle desktop belongs to its monitor manager")
 controller.acquire(10)
-assert(monitor.cm == "hdr" and other.cm == "hdr", "prepare every registered output before launch")
-assert(stream.cm == "srgb", "leave unregistered stream output unchanged")
-assert(controller.ready(), "readiness includes registered outputs only")
-other.cm = "srgb"
-assert(not controller.ready(), "wait until every awake registered output is HDR")
-controller.reconcile()
-assert(changes[#changes].mode == nil and changes[#changes].scale == nil,
-  "runtime color updates must not overwrite geometry")
+assert(monitor.cm == "hdr" and controller.ready(), "prepare local HDR before launch")
+assert(stream.cm == "srgb" and other.cm == "srgb", "leave other displays unchanged")
 controller.acquire(20)
 controller.release(10)
 assert(monitor.cm == "hdr", "one exit must not reset another game's HDR")
@@ -63,7 +58,21 @@ tick()
 assert(monitor.cm == "hdr", "restore actual state after wake")
 starts[20] = "201"
 tick()
-assert(monitor.cm == "srgb", "PID reuse must not retain stale ownership")
+assert(monitor.cm == "wide", "restore the pre-game mode across reload and PID reuse")
+monitor.cm = "hdr"
+before = #changes
+controller.acquire(10)
+controller.release(10)
+assert(#changes == before, "leave pre-existing HDR enabled")
+monitor.cm = "srgb"
+controller.acquire(10)
+monitor.dpms_status = false
+controller.release(10)
+assert(monitor.cm == "hdr" and not controller.ready(), "defer restoration while asleep")
+controller = setup()
+monitor.dpms_status = true
+tick()
+assert(monitor.cm == "srgb", "restore on wake even after a reload")
 windows = { { pid = 30, mapped = true, monitor = monitor, workspace = {} } }
 events["window.open"]()
 assert(monitor.cm == "srgb", "window without a workspace ID must not crash or enable HDR")
@@ -86,9 +95,6 @@ before = #changes
 controller.acquire(10)
 assert(#changes == before, "do not touch unregistered outputs regardless of their name")
 controller.release(10)
-assert(not pcall(function()
-  dofile("home/dot_config/hypr/hdr.lua").setup({ { output = "" } })
-end), "reject a wildcard registration")
 assert(not pcall(controller.acquire, 99), "reject missing processes")
 assert(not events["window.fullscreen"], "tracker must not enforce fullscreen")
 os.getenv = getenv

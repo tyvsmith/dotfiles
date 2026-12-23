@@ -1,18 +1,18 @@
 # Launch policy prototype
 
-Applied locally for evaluation. Keep explicit launch controls:
+ScopeBuddy accepts explicit launch controls.
 
 ```sh
 HYPR_WORKSPACE=6 HYPR_FULLSCREEN=1 HYPR_HDR=1 HYPR_DND=1 scb -- command
 ```
 
-- read launch controls through `hypr/launch_options.lua`; keep autostart identity and scope fallback there too
+- read launch controls through `hypr/dotfiles/launch_options.lua`; keep autostart identity and scope fallback there too
 - apply workspace/fullscreen once through `placement.lua`; preserve later manual changes
-- register HDR outputs in `monitors.lua` and managed apps in `windows.lua` through `launch_policy.lua`
-- start placement, HDR, and DND once through `launch_policy.setup()` in `hyprland.lua` before panel overrides and display toggles
+- register managed apps in `windows.lua` before starting the launch policy
+- start placement, HDR, and DND once through `launch_policy.setup()` in `hypr/dotfiles.lua` after Omarchy loads
 - keep HDR while a local ScopeBuddy launch lives, including on another workspace
 - keep the existing pre-launch wait so the game sees HDR before probing display capabilities
-- release only the exiting launch; restore SDR after all local demand ends
+- release only the exiting launch; restore the previous color mode after all local demand ends
 - leave stream HDR to Punktfunk; export `HYPR_HDR=0` for streamed launches
 
 ## Focus-sensitive DND
@@ -35,38 +35,23 @@ that detaches from the launcher needs separate lifetime validation.
 
 The tracker reconciles on config reload, monitor addition, and window events.
 A one-second timer covers DPMS wake, missed cleanup, and actual preset drift.
-`monitors.lua` registers the outputs managed by `hdr.lua`, currently `DP-1`.
-The module applies each registered baseline and owns subsequent HDR updates.
-Runtime updates change only `cm`; geometry stays in the existing monitor rule.
-No wildcard or brand-specific logic lives in the tracker.
 
-ScopeBuddy calls `launch_policy.hdr.acquire`, `ready`, and `release`.
+Only the awake local output `DP-1` participates. The controller saves its color
+mode alongside launch owners before requesting HDR. It leaves resolution,
+position, scale, VRR, bit depth and SDR brightness to the desktop. On final
+release it restores the saved mode if the output is still in HDR. If asleep or
+disconnected, restoration waits until the output returns.
 
-The pre-launch command requests HDR on every registered, connected, awake output
-and waits for those outputs to report HDR. Sleeping or disconnected outputs keep
-their demand until they return. Unregistered outputs are never changed, including
-Punktfunk displays; no name-prefix exclusion is needed in the tracker.
-Streamed launches still do not register local HDR demand. A local launch can keep
-its registered displays in HDR while a stream exists.
+ScopeBuddy calls `launch_policy.hdr.acquire`, `ready` and `release`. If the
+display cannot enter HDR, the pre-launch hook aborts. Use `HYPR_HDR=0` to opt
+out. Streamed launches skip these hooks. An unwrapped local window with
+`HYPR_HDR=1` requests HDR only while mapped to the local output.
 
-An unwrapped window carrying `HYPR_HDR=1` also requests HDR while mapped to
-a registered output. This fallback has window lifetime only; ScopeBuddy registration is what
-bridges loading screens and window replacement. Shared app processes and
-environment rewriting remain limitations of direct environment matching.
+## One-time cutover
 
-## Review boundaries
-
-- keep SDR as the no-demand baseline; manual HDR changes are not a separate override in this prototype
-- keep registered output at 10-bit in SDR and HDR, with default forced 8-bit capture
-- omit named profiles and structured environment blobs until a concrete caller needs them
-- verify an actual native/Gamescope game and a concurrent Punktfunk stream before adopting
-- distinguish preset recovery from a driver losing HDR signaling while reporting `hdr`
-
-Applied to the live Hyprland and ScopeBuddy configuration. Verified the real
-pre-launch hook, config reload recovery, DPMS sleep/wake, recovery from an SDR
-reset, overlapping ownership, and dead-owner cleanup. No game was launched for
-these checks; Punktfunk coexistence has only offline coverage. All test registrations were removed. Output depth was subsequently restored to
-continuous 10-bit to match the prior sticky-HDR configuration.
-
-Run process-lifetime checks from the host PID namespace. A sandbox PID can name
-an unrelated process from the compositor's perspective.
+- finish active games and back up `~/.config/hypr` before switching
+- compare local edits, then restore Omarchy's stock `hyprland.lua`, `monitors.lua`, `input.lua`, `bindings.lua`, `looknfeel.lua` and `autostart.lua` together so old modules cannot run twice
+- preserve panel settings and let OmaControl add its import when saving settings
+- apply the new tree and check that `require("hypr.dotfiles")` appears once at the end
+- check desktop scale, 10-bit output, VRR and SDR brightness in the monitor manager before testing a game. The old configuration forced 10-bit and 1.35 brightness
+- verify a local HDR game, overlapping launches, exit, reload and wake, then a concurrent Punktfunk stream. Check actual HDR signaling as well as the reported preset

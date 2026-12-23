@@ -10,8 +10,8 @@ hl = {
   end,
 }
 o = { window = function(match, effects) rules[#rules+1] = {match, effects} end }
-dofile('home/dot_config/hypr/autostart.lua')
-dofile('home/dot_config/hypr/windows.lua')
+dofile('home/dot_config/hypr/dotfiles/autostart.lua')
+dofile('home/dot_config/hypr/dotfiles/windows.lua')
 assert(#commands == 0, 'config reload must not launch apps')
 assert(package.loaded['hypr.apps'] == nil, 'removed registry must not be required')
 assert(#rules > 0, 'windows.lua must register rules')

@@ -1,20 +1,13 @@
--- Prototype: local HDR demand survives config reloads and window replacement.
-local launch = require("hypr.launch_options")
+-- Borrow the local display for HDR games. Punktfunk owns its virtual outputs.
+local launch = require("hypr.dotfiles.launch_options")
 local M = {}
 
-function M.setup(monitors)
-  local registered = {}
-  for _, rule in ipairs(monitors) do
-    assert(type(rule.output) == "string" and rule.output ~= "",
-      "HDR registration requires an explicit output name")
-    assert(not registered[rule.output], "duplicate HDR output: " .. rule.output)
-    registered[rule.output] = rule.cm or "srgb"
-    hl.monitor(rule)
-  end
+local function eligible(monitor)
+  return monitor and monitor.name == "DP-1"
+end
 
-  local function eligible(monitor)
-    return monitor and registered[monitor.name] ~= nil
-  end
+function M.setup()
+  local previous
   local runtime = assert(os.getenv("XDG_RUNTIME_DIR"))
   local instance = assert(os.getenv("HYPRLAND_INSTANCE_SIGNATURE"))
   local path = runtime .. "/hypr/" .. instance .. "/hdr-launches"
@@ -22,6 +15,7 @@ function M.setup(monitors)
   local file = io.open(path, "r")
   if file then
     for line in file:lines() do
+      previous = line:match("^previous (%S+)$") or previous
       local pid, started = line:match("^(%d+) (%d+)$")
       if pid then owners[tonumber(pid)] = started end
     end
@@ -30,6 +24,7 @@ function M.setup(monitors)
 
   local function save()
     local out = assert(io.open(path .. ".tmp", "w"))
+    if previous then assert(out:write("previous ", previous, "\n")) end
     for pid, started in pairs(owners) do
       assert(out:write(string.format("%d %s\n", pid, started)))
     end
@@ -58,28 +53,38 @@ function M.setup(monitors)
     return false
   end
 
+  local function awake_output()
+    for _, monitor in ipairs(hl.get_monitors()) do
+      if eligible(monitor) and monitor.enabled and monitor.dpms_status then return monitor end
+    end
+  end
+
   local controller = {}
   function controller.reconcile()
     local enabled = wanted()
-    for _, monitor in ipairs(hl.get_monitors()) do
-      -- Keep demand while asleep; wait for an awake local output to update the rule.
-      if eligible(monitor) and monitor.enabled and monitor.dpms_status
-        and monitor.cm ~= (enabled and "hdr" or registered[monitor.name]) then
-        -- Merge color management into this output's existing rule; preserve geometry.
-        hl.monitor({ output = monitor.name, cm = enabled and "hdr" or registered[monitor.name] })
+    if not enabled and not previous then return end
+    local monitor = awake_output()
+    if not monitor or not monitor.cm then return end
+
+    if enabled then
+      if not previous then
+        previous = monitor.cm
+        save()
       end
+      if monitor.cm ~= "hdr" then hl.monitor({ output = monitor.name, cm = "hdr" }) end
+    else
+      -- Keep a manual change made since the last HDR update.
+      if monitor.cm == "hdr" and previous ~= "hdr" then
+        hl.monitor({ output = monitor.name, cm = previous })
+      end
+      previous = nil
+      save()
     end
   end
 
   function controller.ready()
-    local found = false
-    for _, monitor in ipairs(hl.get_monitors()) do
-      if eligible(monitor) and monitor.enabled and monitor.dpms_status then
-        found = true
-        if monitor.cm ~= "hdr" then return false end
-      end
-    end
-    return found
+    local monitor = awake_output()
+    return monitor ~= nil and monitor.cm == "hdr"
   end
 
   function controller.acquire(pid)

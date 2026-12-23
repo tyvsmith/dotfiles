@@ -1,6 +1,6 @@
 package.path = "home/dot_config/?.lua;" .. package.path
 -- Run from the repository root: lua tests/hypr/placement.lua
-local path = "home/dot_config/hypr/placement.lua"
+local path = "home/dot_config/hypr/dotfiles/placement.lua"
 local real_open = io.open
 local events, actions, reads, blob, active = {}, {}, 0, nil, 1
 local proc = {}

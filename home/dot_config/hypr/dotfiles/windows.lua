@@ -1,5 +1,5 @@
 -- Personal rules, registered after Omarchy defaults. Later exceptions win.
-local policy = require("hypr.launch_policy")
+local policy = require("hypr.dotfiles.launch_policy")
 
 -- Keep each destination here; autostart only supplies launch identity.
 local function app(class, workspace, match)
