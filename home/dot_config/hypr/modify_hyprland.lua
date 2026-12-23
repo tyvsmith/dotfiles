@@ -8,7 +8,7 @@
 {{ $lines := splitList "\n" (trimSuffix "\n" $base) -}}
 {{ $windows := `require("hypr.windows")` -}}
 {{ $policy := `launch_policy = require("hypr.launch_policy").setup()` -}}
-{{ range without $lines $windows $policy `require("hypr.personal") -- loads require("hypr.omacontrol")` -}}
+{{ range without $lines $windows $policy -}}
 {{ if hasPrefix (last $anchors) . -}}
 {{ range list `require("hypr.hlsovpp")` `require("hypr.omacontrol")` -}}
 {{ if not (has . $lines) }}{{ . }}
