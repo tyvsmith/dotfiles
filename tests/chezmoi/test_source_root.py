@@ -45,7 +45,9 @@ class SourceRootTest(unittest.TestCase):
         # Arch renders also run on CI without Omarchy installed.
         self.entry = self.dest / '.config/hypr/hyprland.lua'
         self.entry.parent.mkdir(parents=True)
-        self.entry.write_text('require("hypr.monitors")\nrequire("default.hypr.toggles")\n')
+        self.stock = self.root / 'config/hypr/hyprland.lua'
+        self.stock.parent.mkdir(parents=True)
+        self.stock.write_text('require("hypr.monitors")\nrequire("default.hypr.toggles")\n')
 
     def chezmoi(self, *args, profile='debian-server', overrides=None):
         command = [
@@ -56,7 +58,8 @@ class SourceRootTest(unittest.TestCase):
         if overrides:
             command += ['--override-data', json.dumps(overrides)]
         result = subprocess.run(command + list(args), check=True, capture_output=True,
-                                text=True, env=os.environ | {'DOTFILES_PROFILE': profile})
+                                text=True, env=os.environ | {'DOTFILES_PROFILE': profile,
+                                                       'OMARCHY_PATH': str(self.root)})
         return result.stdout
 
     def test_worktree_data_and_templates_are_outside_source(self):
@@ -225,9 +228,14 @@ class SourceRootTest(unittest.TestCase):
         self.chezmoi('init', profile='arch-desktop')
         monitors = 'require("hypr.monitors")\n'
         toggles = "require('default.hypr.toggles') -- display panel\n"
-        personal = 'require("hypr.personal")\n'
+        # OmaControl searches for its literal import before the toggles on save.
+        personal = 'require("hypr.personal") -- loads require("hypr.omacontrol")\n'
         upstream = '-- upstream change\nrequire("hypr.input")\n'
-        self.entry.write_text(personal + monitors + upstream + 'require("hypr.omacontrol")\n'
+        self.stock.write_text(monitors + toggles)
+        self.chezmoi('apply', str(self.entry))
+        self.assertEqual(self.entry.read_text(), monitors + personal + toggles)
+        self.entry.write_text(personal + monitors + upstream + 'require("hypr.hlsovpp")\n'
+                              + 'require("hypr.omacontrol")\n'
                               + toggles + 'require("hypr.windows")\n'
                               + 'launch_policy = require("hypr.launch_policy").setup()\n')
         for _ in range(2):
