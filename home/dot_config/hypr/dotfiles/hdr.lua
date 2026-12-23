@@ -2,12 +2,13 @@
 local launch = require("hypr.dotfiles.launch_options")
 local M = {}
 
+-- Use a named DP-1 desktop rule so partial updates inherit its geometry.
 local function eligible(monitor)
   return monitor and monitor.name == "DP-1"
 end
 
 function M.setup()
-  local previous
+  local previous, requested
   local runtime = assert(os.getenv("XDG_RUNTIME_DIR"))
   local instance = assert(os.getenv("HYPRLAND_INSTANCE_SIGNATURE"))
   local path = runtime .. "/hypr/" .. instance .. "/hdr-launches"
@@ -66,18 +67,18 @@ function M.setup()
     local monitor = awake_output()
     if not monitor or not monitor.cm then return end
 
-    if enabled then
-      if not previous then
-        previous = monitor.cm
-        save()
-      end
-      if monitor.cm ~= "hdr" then hl.monitor({ output = monitor.name, cm = "hdr" }) end
-    else
-      -- Keep a manual change made since the last HDR update.
-      if monitor.cm == "hdr" and previous ~= "hdr" then
-        hl.monitor({ output = monitor.name, cm = previous })
-      end
-      previous = nil
+    if not previous then
+      previous = monitor.cm
+      save()
+    end
+    -- Rules commit asynchronously. Supersede a pending rule even when the
+    -- visible preset still matches the new target.
+    local target = enabled and "hdr" or previous
+    if monitor.cm ~= target or (requested ~= target and previous ~= "hdr") then
+      hl.monitor({ output = monitor.name, cm = target })
+      requested = target
+    elseif not enabled then
+      previous, requested = nil, nil
       save()
     end
   end

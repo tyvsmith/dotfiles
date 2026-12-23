@@ -18,6 +18,7 @@ local other = { name = "DP-9", enabled = true, dpms_status = true, cm = "srgb" }
 local stream = { name = "PF-1", enabled = true, dpms_status = true, cm = "srgb" }
 local connected = { monitor, other, stream }
 local windows, changes, events, tick = {}, {}, {}
+local deferred, pending
 hl = {
   get_windows = function() return windows end,
   get_monitors = function() return connected end,
@@ -27,9 +28,7 @@ hl = {
     assert(rule.output == "DP-1", "touch only the gaming output")
     for k in pairs(rule) do assert(k == "output" or k == "cm", "only change color mode") end
     changes[#changes + 1] = rule
-    for _, output in ipairs(connected) do
-      if output.name == rule.output then output.cm = rule.cm end
-    end
+    if deferred then pending = rule.cm else monitor.cm = rule.cm end
   end,
 }
 local function setup()
@@ -59,6 +58,7 @@ assert(monitor.cm == "hdr", "restore actual state after wake")
 starts[20] = "201"
 tick()
 assert(monitor.cm == "wide", "restore the pre-game mode across reload and PID reuse")
+tick() -- confirm restoration before changing the desktop preset
 monitor.cm = "hdr"
 before = #changes
 controller.acquire(10)
@@ -87,6 +87,27 @@ controller.acquire(10)
 starts[10] = nil
 tick()
 assert(monitor.cm == "srgb", "dead launcher must release HDR without an exit hook")
+tick()
+deferred = true
+local function render()
+  monitor.cm, pending = pending or monitor.cm, nil
+  tick()
+end
+controller.acquire(20)
+assert(not controller.ready(), "wait for the compositor to apply HDR")
+controller.release(20)
+render()
+assert(monitor.cm == "srgb", "a launch timeout must cancel pending HDR")
+controller.acquire(20)
+render()
+assert(controller.ready())
+controller.release(20)
+controller.acquire(20)
+render()
+assert(controller.ready(), "a relaunch must cancel pending restoration")
+controller.release(20)
+render()
+assert(monitor.cm == "srgb", "a relaunch must retain the original desktop preset")
 monitor.name, monitor.cm = "UNREGISTERED-1", "srgb"
 connected = { monitor, stream }
 assert(not controller.ready(), "no registered output available")

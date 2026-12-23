@@ -39,7 +39,9 @@ A one-second timer covers DPMS wake, missed cleanup, and actual preset drift.
 Only the awake local output `DP-1` participates. The controller saves its color
 mode alongside launch owners before requesting HDR. It leaves resolution,
 position, scale, VRR, bit depth and SDR brightness to the desktop. On final
-release it restores the saved mode if the output is still in HDR. If asleep or
+release it requests the saved mode even if HDR has yet to take effect. It
+keeps the saved mode until the display confirms restoration. Manual preset
+changes during a game are temporary. If asleep or
 disconnected, restoration waits until the output returns.
 
 ScopeBuddy calls `launch_policy.hdr.acquire`, `ready` and `release`. If the
@@ -51,7 +53,15 @@ out. Streamed launches skip these hooks. An unwrapped local window with
 
 - finish active games and back up `~/.config/hypr` before switching
 - compare local edits, then restore Omarchy's stock `hyprland.lua`, `monitors.lua`, `input.lua`, `bindings.lua`, `looknfeel.lua` and `autostart.lua` together so old modules cannot run twice
-- preserve panel settings and let OmaControl add its import when saving settings
+- keep a named `DP-1` rule in the unmanaged `~/.config/hypr/monitors.lua` before applying. Hyprland merges partial updates by output name. A wildcard or description alone can lose geometry when HDR starts
+- preserve panel settings and let OmaControl add its import when saving settings. The personal scrolling layout, column width and single-column fullscreen settings load last and override those panel controls
 - apply the new tree and check that `require("hypr.dotfiles")` appears once at the end
-- check desktop scale, 10-bit output, VRR and SDR brightness in the monitor manager before testing a game. The old configuration forced 10-bit and 1.35 brightness
+- check scale 1 and 10-bit output with `hyprctl monitors` before testing a game. Selecting HDR alone does not enable 10-bit output
 - verify a local HDR game, overlapping launches, exit, reload and wake, then a concurrent Punktfunk stream. Check actual HDR signaling as well as the reported preset
+
+To keep this machine's previous display settings, add this local rule after
+restoring stock monitors.lua. Keep scale and position in the display panel.
+
+```lua
+hl.monitor({ output = "DP-1", bitdepth = 10, vrr = 2, sdrbrightness = 1.35 })
+```
