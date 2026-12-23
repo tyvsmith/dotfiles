@@ -231,9 +231,17 @@ class SourceRootTest(unittest.TestCase):
         setup = ('require("hypr.windows")\n'
                  'launch_policy = require("hypr.launch_policy").setup()\n')
         panels = 'require("hypr.hlsovpp")\nrequire("hypr.omacontrol")\n'
-        upstream = '-- upstream change\nrequire("hypr.looknfeel")\n'
-        block = "-- BEGIN dotfiles\n" + setup + panels + "-- END dotfiles\n"
+        upstream = 'if enabled then\n\nrequire("hypr.looknfeel")\nend\n'
+        snippet = self.source / 'home/dot_config/hypr/.hyprland.lua'
+        block = snippet.read_text()
+        self.assertLess(block.index('require("hypr.windows")'), block.index('launch_policy ='))
         self.stock.write_text(monitors + upstream + toggles)
+        self.chezmoi('apply', str(self.entry))
+        self.assertEqual(self.entry.read_text(), monitors + upstream + block + toggles)
+
+        # Replace the block, then migrate a pre-block file with overlapping Lua lines.
+        block = '-- BEGIN dotfiles\nif enabled then\n\nlocal nested = {{ 1, 2 }}\nend\n-- END dotfiles\n'
+        snippet.write_text(block)
         self.chezmoi('apply', str(self.entry))
         self.assertEqual(self.entry.read_text(), monitors + upstream + block + toggles)
         self.entry.write_text(monitors + upstream + panels + toggles + setup)
