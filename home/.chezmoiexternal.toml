@@ -2,3 +2,10 @@
     type = "git-repo"
     url = "https://github.com/tmux-plugins/tpm.git"
     refreshPeriod = "0"
+
+{{ if ne (get (index .profiles .profile) "de") "hyprland-omarchy" }}
+[".config/tmux/omarchy.conf"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/omacom/omarchy/quattro/config/tmux/tmux.conf"
+    refreshPeriod = "168h"
+{{ end }}
