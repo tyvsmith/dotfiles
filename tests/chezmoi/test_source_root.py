@@ -225,12 +225,14 @@ class SourceRootTest(unittest.TestCase):
         self.chezmoi('init', profile='arch-desktop')
         panels = [self.hypr.with_name(name) for name in ('omacontrol.lua', 'hlsovpp.lua')]
         paths = [str(self.hypr), *map(str, panels)]
-        self.chezmoi('apply', *paths)
+        with self.hypr.open('a') as entrypoint:
+            entrypoint.write('-- upstream change\nrequire("hypr.omacontrol")\n')
+        self.chezmoi('apply', '--force', *paths)
+        migrated = self.hypr.read_text()
+        self.assertIn('-- upstream change\n', migrated)
         for panel in panels:
             self.assertTrue(panel.read_text())
             panel.write_text('-- panel edit\n')
-        migrated = '-- upstream change\n' + self.hypr.read_text()
-        self.hypr.write_text(migrated)
         self.chezmoi('apply', '--force', *paths)
         self.assertEqual(self.hypr.read_text(), migrated)
         for panel in panels:
