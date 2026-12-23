@@ -36,6 +36,7 @@ function M.read(pid)
 
   local options = {
     fullscreen = ("\0" .. blob):find("\0HYPR_FULLSCREEN=1\0", 1, true) ~= nil,
+    hdr_output = ("\0" .. blob):match("\0HYPR_HDR_OUTPUT=([^%z]+)"),
     hdr = ("\0" .. blob):find("\0HYPR_HDR=1\0", 1, true) ~= nil,
     dnd = ("\0" .. blob):find("\0HYPR_DND=1\0", 1, true) ~= nil,
   }

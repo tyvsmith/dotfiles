@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "home/dot_config/scopebuddy"
 KEYS = ["MANGOHUD", "MANGOHUD_CONFIG", "MANGOHUD_FPS_LIMIT",
-        "MANGOHUD_CONFIGFILE", "NVPRESENT_ENABLE_SMOOTH_MOTION", "HYPR_HDR", "HYPR_WORKSPACE",
+        "MANGOHUD_CONFIGFILE", "NVPRESENT_ENABLE_SMOOTH_MOTION", "HYPR_HDR", "HYPR_HDR_OUTPUT", "HYPR_WORKSPACE",
         "PROTON_DLSS_UPGRADE", "PROTON_LOG_DIR", "PROTON_ENABLE_WAYLAND", "DXVK_HDR",
         "VKD3D_CONFIG", "TRIAL_VALUE", "TRIAL_EMPTY"]
 RECORDER = """#!/usr/bin/env python3
@@ -77,8 +77,32 @@ fi
         self.compositor = records[1] if len(records) == 3 else None
         return records[0], records[-1]
 
+    def test_hdr_hooks_use_the_display_selected_at_launch(self):
+        monitors = [dict(name=name, focused=name == "HDMI-A-2", width=1920,
+                         height=1080, refreshRate=120) for name in ("DP-3", "HDMI-A-2", "PF-1")]
+        self.write_bin("hyprctl", """#!/bin/sh
+if [ "$1" = eval ]; then
+    echo "$2" >> "$HOME/hooks"
+    echo ok
+else
+    cat <<'JSON'
+""" + json.dumps(monitors) + "\nJSON\nfi\n")
+        subprocess.run(["bash", "-ec", """
+source "$SCB_CONFIGDIR/common.sh"
+display_init
+apply_desktop_defaults
+scb_display_start
+scb_display_stop
+"""], env=self.env, check=True)
+        acquire, ready, release = (self.root / "hooks").read_text().splitlines()
+        self.assertRegex(acquire, r"^launch_policy\.hdr\.acquire\([1-9]\d*, 'HDMI-A-2'\)$")
+        pid = acquire.split("(")[1].split(",")[0]
+        self.assertIn("ready('HDMI-A-2')", ready)
+        self.assertEqual(release, f"launch_policy.hdr.release({pid})")
+
     def test_nested_has_one_hud_and_game_only_smooth_motion(self):
         parent, child = self.launch()
+        self.assertEqual(child["env"]["HYPR_HDR_OUTPUT"], "DP-1")
         self.assertEqual(parent["MANGOHUD"], "0")
         self.assertIsNone(parent["NVPRESENT_ENABLE_SMOOTH_MOTION"])
         self.assertIn("-r 165", parent["ARGS"])

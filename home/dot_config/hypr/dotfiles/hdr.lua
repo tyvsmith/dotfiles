@@ -2,13 +2,12 @@
 local launch = require("hypr.dotfiles.launch_options")
 local M = {}
 
--- Use a named DP-1 desktop rule so partial updates inherit its geometry.
-local function eligible(monitor)
-  return monitor and monitor.name == "DP-1"
+local function eligible(name)
+  return name and name:match("^[%w_.:-]+$") and not name:match("^PF%-")
 end
 
 function M.setup()
-  local previous, requested
+  local previous, requested = {}, {}
   local runtime = assert(os.getenv("XDG_RUNTIME_DIR"))
   local instance = assert(os.getenv("HYPRLAND_INSTANCE_SIGNATURE"))
   local path = runtime .. "/hypr/" .. instance .. "/hdr-launches"
@@ -16,81 +15,93 @@ function M.setup()
   local file = io.open(path, "r")
   if file then
     for line in file:lines() do
-      previous = line:match("^previous (%S+)$") or previous
-      local pid, started = line:match("^(%d+) (%d+)$")
-      if pid then owners[tonumber(pid)] = started end
+      local key, value, name = line:match("^(%S+) (%S+) (%S+)$")
+      if eligible(name) then
+        if key == "previous" then previous[name] = value
+        elseif tonumber(key) then owners[tonumber(key)] = { started = value, output = name } end
+      end
     end
     file:close()
   end
 
   local function save()
     local out = assert(io.open(path .. ".tmp", "w"))
-    if previous then assert(out:write("previous ", previous, "\n")) end
-    for pid, started in pairs(owners) do
-      assert(out:write(string.format("%d %s\n", pid, started)))
+    for name, cm in pairs(previous) do
+      assert(out:write("previous ", cm, " ", name, "\n"))
+    end
+    for pid, owner in pairs(owners) do
+      assert(out:write(string.format("%d %s %s\n", pid, owner.started, owner.output)))
     end
     assert(out:close())
     assert(os.rename(path .. ".tmp", path))
   end
 
   local function wanted()
-    local changed = false
-    for pid, started in pairs(owners) do
-      if launch.process_start(pid) ~= started then
+    local outputs, changed = {}, false
+    for pid, owner in pairs(owners) do
+      if launch.process_start(pid) ~= owner.started then
         owners[pid], changed = nil, true
+      else
+        outputs[owner.output] = true
       end
     end
     if changed then save() end
-    if next(owners) then return true end
-    -- Unwrapped launches can opt in too, but only while their local windows exist.
+    -- SCB children retain their launch output. Unwrapped windows follow their monitor.
     for _, window in ipairs(hl.get_windows()) do
       local monitor, workspace = window.monitor, window.workspace
-      if window.mapped and not window.hidden and eligible(monitor)
+      if window.mapped and not window.hidden and monitor and eligible(monitor.name)
         and workspace and workspace.id and workspace.id > 0 then
         local options = launch.read(window.pid)
-        if options and options.hdr then return true end
+        if options and options.hdr then
+          local name = options.hdr_output or monitor.name
+          if eligible(name) then outputs[name] = true end
+        end
       end
     end
-    return false
+    return outputs
   end
 
-  local function awake_output()
-    for _, monitor in ipairs(hl.get_monitors()) do
-      if eligible(monitor) and monitor.enabled and monitor.dpms_status then return monitor end
+  local function update(monitor, enabled)
+    local name = monitor.name
+    if not enabled and not previous[name] then return end
+    if not monitor.enabled or not monitor.dpms_status or not monitor.cm then return end
+    if not previous[name] then
+      previous[name] = monitor.cm
+      save()
+    end
+    -- Supersede pending rules even if the visible preset still matches.
+    local target = enabled and "hdr" or previous[name]
+    if monitor.cm ~= target or (requested[name] ~= target and previous[name] ~= "hdr") then
+      hl.monitor({ output = name, cm = target })
+      requested[name] = target
+    elseif not enabled then
+      previous[name], requested[name] = nil, nil
+      save()
     end
   end
 
   local controller = {}
   function controller.reconcile()
-    local enabled = wanted()
-    if not enabled and not previous then return end
-    local monitor = awake_output()
-    if not monitor or not monitor.cm then return end
-
-    if not previous then
-      previous = monitor.cm
-      save()
-    end
-    -- Rules commit asynchronously. Supersede a pending rule even when the
-    -- visible preset still matches the new target.
-    local target = enabled and "hdr" or previous
-    if monitor.cm ~= target or (requested ~= target and previous ~= "hdr") then
-      hl.monitor({ output = monitor.name, cm = target })
-      requested = target
-    elseif not enabled then
-      previous, requested = nil, nil
-      save()
+    local outputs = wanted()
+    if not next(outputs) and not next(previous) then return end
+    for _, monitor in ipairs(hl.get_monitors()) do
+      update(monitor, outputs[monitor.name])
     end
   end
 
-  function controller.ready()
-    local monitor = awake_output()
-    return monitor ~= nil and monitor.cm == "hdr"
+  function controller.ready(name)
+    for _, monitor in ipairs(hl.get_monitors()) do
+      if monitor.name == name and eligible(name) then
+        return monitor.enabled and monitor.dpms_status and monitor.cm == "hdr"
+      end
+    end
+    return false
   end
 
-  function controller.acquire(pid)
+  function controller.acquire(pid, name)
+    assert(eligible(name), "expected a local HDR output")
     local started = assert(launch.process_start(pid), "HDR launch process is unavailable")
-    owners[pid] = started
+    owners[pid] = { started = started, output = name }
     save()
     controller.reconcile()
   end

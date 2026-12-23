@@ -12,8 +12,11 @@ end
 local launch = require("hypr.dotfiles.launch_options")
 local starts = { [10] = "100", [20] = "200" }
 launch.process_start = function(pid) return starts[pid] end
-launch.read = function(pid) return { hdr = pid == 30 } end
-local monitor = { name = "DP-1", enabled = true, dpms_status = true, cm = "srgb" }
+local env = "HYPR_HDR=1\0"
+launch.read_proc = function(pid, file)
+  if pid == 30 and file == "environ" then return env end
+end
+local monitor = { name = "HDMI-A-2", enabled = true, dpms_status = true, cm = "srgb" }
 local other = { name = "DP-9", enabled = true, dpms_status = true, cm = "srgb" }
 local stream = { name = "PF-1", enabled = true, dpms_status = true, cm = "srgb" }
 local connected = { monitor, other, stream }
@@ -25,10 +28,14 @@ hl = {
   on = function(event, callback) events[event] = callback end,
   timer = function(callback) tick = callback end,
   monitor = function(rule)
-    assert(rule.output == "DP-1", "touch only the gaming output")
+    assert(rule.output ~= stream.name, "never configure a stream")
     for k in pairs(rule) do assert(k == "output" or k == "cm", "only change color mode") end
     changes[#changes + 1] = rule
-    if deferred then pending = rule.cm else monitor.cm = rule.cm end
+    if deferred then pending = rule.cm else
+      local output = rule.output == monitor.name and monitor or other
+      assert(output.name == rule.output)
+      output.cm = rule.cm
+    end
   end,
 }
 local function setup()
@@ -38,10 +45,10 @@ local controller = setup()
 monitor.cm = "wide"
 tick()
 assert(#changes == 0, "idle desktop belongs to its monitor manager")
-controller.acquire(10)
-assert(monitor.cm == "hdr" and controller.ready(), "prepare local HDR before launch")
+controller.acquire(10, monitor.name)
+assert(monitor.cm == "hdr" and controller.ready(monitor.name), "prepare local HDR before launch")
 assert(stream.cm == "srgb" and other.cm == "srgb", "leave other displays unchanged")
-controller.acquire(20)
+controller.acquire(20, monitor.name)
 controller.release(10)
 assert(monitor.cm == "hdr", "one exit must not reset another game's HDR")
 monitor.cm = "srgb"
@@ -61,14 +68,14 @@ assert(monitor.cm == "wide", "restore the pre-game mode across reload and PID re
 tick() -- confirm restoration before changing the desktop preset
 monitor.cm = "hdr"
 before = #changes
-controller.acquire(10)
+controller.acquire(10, monitor.name)
 controller.release(10)
 assert(#changes == before, "leave pre-existing HDR enabled")
 monitor.cm = "srgb"
-controller.acquire(10)
+controller.acquire(10, monitor.name)
 monitor.dpms_status = false
 controller.release(10)
-assert(monitor.cm == "hdr" and not controller.ready(), "defer restoration while asleep")
+assert(monitor.cm == "hdr" and not controller.ready(monitor.name), "defer restoration while asleep")
 controller = setup()
 monitor.dpms_status = true
 tick()
@@ -83,7 +90,7 @@ windows[1].monitor = { name = "PF-1" }
 tick()
 assert(monitor.cm == "srgb", "stream windows must not enable local HDR")
 windows = {}
-controller.acquire(10)
+controller.acquire(10, monitor.name)
 starts[10] = nil
 tick()
 assert(monitor.cm == "srgb", "dead launcher must release HDR without an exit hook")
@@ -93,30 +100,46 @@ local function render()
   monitor.cm, pending = pending or monitor.cm, nil
   tick()
 end
-controller.acquire(20)
-assert(not controller.ready(), "wait for the compositor to apply HDR")
+controller.acquire(20, monitor.name)
+assert(not controller.ready(monitor.name), "wait for the compositor to apply HDR")
 controller.release(20)
 render()
 assert(monitor.cm == "srgb", "a launch timeout must cancel pending HDR")
-controller.acquire(20)
+controller.acquire(20, monitor.name)
 render()
-assert(controller.ready())
+assert(controller.ready(monitor.name))
 controller.release(20)
-controller.acquire(20)
+controller.acquire(20, monitor.name)
 render()
-assert(controller.ready(), "a relaunch must cancel pending restoration")
+assert(controller.ready(monitor.name), "a relaunch must cancel pending restoration")
 controller.release(20)
 render()
 assert(monitor.cm == "srgb", "a relaunch must retain the original desktop preset")
-monitor.name, monitor.cm = "UNREGISTERED-1", "srgb"
-connected = { monitor, stream }
-assert(not controller.ready(), "no registered output available")
+deferred = false
 starts[10] = "100"
-before = #changes
-controller.acquire(10)
-assert(#changes == before, "do not touch unregistered outputs regardless of their name")
+other.cm = "wide"
+controller.acquire(10, other.name)
+assert(controller.ready(other.name) and not controller.ready(monitor.name))
+controller.acquire(20, monitor.name)
+monitor.focused = true
+controller = setup()
+events["config.reloaded"]()
 controller.release(10)
-assert(not pcall(controller.acquire, 99), "reject missing processes")
+assert(other.cm == "wide" and monitor.cm == "hdr", "restore each output independently")
+controller.release(20)
+tick()
+assert(monitor.cm == "srgb")
+windows = { { pid = 30, mapped = true, monitor = other, workspace = { id = 1 } } }
+tick()
+assert(other.cm == "hdr" and monitor.cm == "srgb", "unwrapped window selects its monitor")
+env = env .. "HYPR_HDR_OUTPUT=" .. monitor.name .. "\0"
+tick()
+assert(other.cm == "wide" and monitor.cm == "hdr", "SCB child keeps its selected output")
+windows = {}
+tick()
+assert(monitor.cm == "srgb")
+assert(not pcall(controller.acquire, 10, stream.name), "reject stream outputs")
+assert(not pcall(controller.acquire, 99, other.name), "reject missing processes")
 assert(not events["window.fullscreen"], "tracker must not enforce fullscreen")
 os.getenv = getenv
 assert(os.remove(runtime .. "/hypr/test/hdr-launches"))

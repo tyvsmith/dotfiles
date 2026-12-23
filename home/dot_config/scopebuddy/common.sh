@@ -54,6 +54,7 @@ apply_desktop_defaults() {
         export HYPR_DND=0
     else
         export HYPR_HDR=${HYPR_HDR-1}
+        export HYPR_HDR_OUTPUT=$_scb_display_output
         export HYPR_DND=${HYPR_DND-1}
     fi
     # SCB warns on ordinary pre-hook failures; failed HDR preparation must abort.
@@ -179,7 +180,7 @@ display_init() {
     _scb_local_hdr_enabled=0 _scb_input_pinned=0
     _scb_local_hyprland=${HYPRLAND_INSTANCE_SIGNATURE:+1}
     scb_punktfunk_stream=0
-    _scb_display_width= _scb_display_height= _scb_display_fps=
+    _scb_display_width= _scb_display_height= _scb_display_fps= _scb_display_output=
 
     # Upstream also checks other Steam processes; use this launch's environment.
     SCB_GAMEMODE=0
@@ -213,7 +214,7 @@ display_init() {
             if $stream == 0 and length > 1 then map(select(.focused == true)) else . end |
             if length == 1 then .[0] else empty end |
             select([.width, .height, .refreshRate] | all(type == "number" and . > 0)) |
-            [.width, .height, .refreshRate] | @tsv
+            [.width, .height, .refreshRate, .name] | @tsv
         ' <<< "$monitors") || {
             printf 'ScopeBuddy: cannot resolve the active game display (local output or focused stream).\n' >&2
             return 1
@@ -224,7 +225,7 @@ display_init() {
             return 1
         }
     fi
-    read -r _scb_display_width _scb_display_height _scb_display_fps <<< "$mode"
+    read -r _scb_display_width _scb_display_height _scb_display_fps _scb_display_output <<< "$mode"
 }
 
 get_display_context() {
@@ -262,28 +263,30 @@ scb_display_start() {
     (( scb_punktfunk_stream )) && return 0
     [[ -n $_scb_local_hyprland ]] || return 0
     [[ ${HYPR_HDR:-0} == 1 ]] || return 0
+    # Only pass a connector name into the Lua expression.
+    [[ $_scb_display_output =~ ^[a-zA-Z0-9_.:-]+$ ]] || return 1
     # Mark cleanup ownership first, including a partially failed acquire.
     _scb_local_hdr_enabled=1
-    _scb_hdr_launch acquire || return 1
+    _scb_hdr_launch "acquire($$, '$_scb_display_output')" || return 1
     # Monitor rules commit after the eval reply. Wait before the game probes HDR.
     local attempt
     for attempt in {1..20}; do
-        if [[ $(timeout 1 hyprctl eval 'assert(launch_policy.hdr.ready(), "HDR outputs are not ready")') == ok ]]; then
+        if [[ $(timeout 1 hyprctl eval "assert(launch_policy.hdr.ready('$_scb_display_output'))") == ok ]]; then
             return 0
         fi
         sleep 0.05
     done
-    printf 'ScopeBuddy: Registered outputs did not enter HDR; aborting launch.\n' >&2
+    printf 'ScopeBuddy: Selected output did not enter HDR; aborting launch.\n' >&2
     return 1
 }
 
 scb_display_stop() {
-    if (( _scb_local_hdr_enabled )); then _scb_hdr_launch release; fi
+    if (( _scb_local_hdr_enabled )); then _scb_hdr_launch "release($$)"; fi
 }
 
 _scb_hdr_launch() {
     local reply
-    reply=$(timeout 3 hyprctl eval "launch_policy.hdr.$1($$)") || return 1
+    reply=$(timeout 3 hyprctl eval "launch_policy.hdr.$1") || return 1
     if [[ $reply != ok ]]; then
         printf 'ScopeBuddy: HDR launch command rejected: %s\n' "$reply" >&2
         return 1
