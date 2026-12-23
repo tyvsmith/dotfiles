@@ -1,4 +1,4 @@
--- Declarations collect here; autostart.lua starts policies after registration.
+-- Declarations collect here; personal.lua starts policies after registration.
 local placement = require("hypr.placement")
 local monitors, started = {}, false
 local M = {}

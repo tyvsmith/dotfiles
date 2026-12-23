@@ -42,6 +42,10 @@ class SourceRootTest(unittest.TestCase):
         self.config.write_text('')
         self.dest = self.root / 'destination'
         self.dest.mkdir()
+        # Arch renders also run on CI without Omarchy installed.
+        self.entry = self.dest / '.config/hypr/hyprland.lua'
+        self.entry.parent.mkdir(parents=True)
+        self.entry.write_text('require("hypr.monitors")\nrequire("default.hypr.toggles")\n')
 
     def chezmoi(self, *args, profile='debian-server', overrides=None):
         command = [
@@ -217,10 +221,27 @@ class SourceRootTest(unittest.TestCase):
         self.assertEqual(skill.resolve(), REPO / '.agents/skills/add-package')
         self.assertTrue((skill / 'SKILL.md').is_file())
 
+    def test_hyprland_migrates_imports_only_with_unambiguous_order(self):
+        self.chezmoi('init', profile='arch-desktop')
+        monitors = 'require("hypr.monitors")\n'
+        toggles = "require('default.hypr.toggles') -- display panel\n"
+        personal = 'require("hypr.personal")\n'
+        upstream = '-- upstream change\nrequire("hypr.input")\n'
+        self.entry.write_text(personal + monitors + upstream + 'require("hypr.omacontrol")\n'
+                              + toggles + 'require("hypr.windows")\n'
+                              + 'launch_policy = require("hypr.launch_policy").setup()\n')
+        for _ in range(2):
+            self.chezmoi('apply', str(self.entry))
+            self.assertEqual(self.entry.read_text(), monitors + upstream + personal + toggles)
+        for invalid in (monitors, monitors + toggles * 2, toggles + monitors):
+            self.entry.write_text(invalid)
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.chezmoi('apply', '--force', str(self.entry))
+            self.assertEqual(self.entry.read_text(), invalid)
+
     def test_hyprland_preserves_panel_edits(self):
         self.chezmoi('init', profile='arch-desktop')
-        hypr = self.dest / '.config/hypr'
-        hypr.mkdir(parents=True)
+        hypr = self.entry.parent
         panels = [hypr / name for name in ('omacontrol.lua', 'hlsovpp.lua')]
         self.chezmoi('apply', *map(str, panels))
         for panel in panels:

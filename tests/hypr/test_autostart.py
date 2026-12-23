@@ -18,10 +18,6 @@ class AutostartIdentity(unittest.TestCase):
                         if command:match(" beeper$") then print(command) end
                     end,
                 }
-                package.loaded["hypr.windows"] = true
-                package.loaded["hypr.launch_policy"] = { setup = function() end }
-                package.loaded["hypr.hlsovpp"] = true
-                package.loaded["hypr.omacontrol"] = true
                 dofile("home/dot_config/hypr/autostart.lua")
             '''], cwd=ROOT, text=True,
         ).strip()

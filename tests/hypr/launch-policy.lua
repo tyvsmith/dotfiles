@@ -10,7 +10,6 @@ package.loaded["hypr.dnd"] = { setup = function() starts.dnd = (starts.dnd or 0)
 hl = {
   env = function() end, config = function() end,
   on = function(event, fn)
-    if event == "hyprland.start" then return end
     assert(not events[event], "duplicate event handler: " .. event)
     events[event] = fn
   end,
@@ -27,7 +26,7 @@ package.preload["hypr.omacontrol"] = function()
   return true
 end
 assert(next(starts) == nil and next(events) == nil, "declarations must not start trackers")
-require("hypr.autostart")
+require("hypr.personal")
 assert(package.loaded["hypr.hlsovpp"] and package.loaded["hypr.omacontrol"],
   "load both panels before returning to Omarchy")
 assert(launch_policy == policy, "publish the launcher interface")
