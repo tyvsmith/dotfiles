@@ -1,4 +1,11 @@
 set-option -g default-shell ${SHELL}
+{{ if eq (get (index .profiles .profile) "de") "hyprland-omarchy" -}}
+set -g @powerkit_theme "custom"
+set -g @powerkit_theme_variant "custom"
+set -g @powerkit_custom_theme_path "~/.config/tmux/omarchy-powerkit-theme.sh"
+{{ else -}}
+bind ? list-keys
+{{ end }}
 
 # Pass terminal identity to image preview tools. tmux already forwards SSH_AUTH_SOCK.
 set -gu update-environment
