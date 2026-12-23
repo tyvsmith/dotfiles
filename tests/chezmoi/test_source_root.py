@@ -228,19 +228,17 @@ class SourceRootTest(unittest.TestCase):
         self.chezmoi('init', profile='arch-desktop')
         monitors = 'require("hypr.monitors")\n'
         toggles = "require('default.hypr.toggles') -- display panel\n"
-        # OmaControl searches for its literal import before the toggles on save.
-        personal = 'require("hypr.personal") -- loads require("hypr.omacontrol")\n'
+        setup = ('require("hypr.windows")\n'
+                 'launch_policy = require("hypr.launch_policy").setup()\n')
+        panels = 'require("hypr.hlsovpp")\nrequire("hypr.omacontrol")\n'
         upstream = '-- upstream change\nrequire("hypr.input")\n'
         self.stock.write_text(monitors + toggles)
         self.chezmoi('apply', str(self.entry))
-        self.assertEqual(self.entry.read_text(), monitors + personal + toggles)
-        self.entry.write_text(personal + monitors + upstream + 'require("hypr.hlsovpp")\n'
-                              + 'require("hypr.omacontrol")\n'
-                              + toggles + 'require("hypr.windows")\n'
-                              + 'launch_policy = require("hypr.launch_policy").setup()\n')
+        self.assertEqual(self.entry.read_text(), monitors + setup + panels + toggles)
+        self.entry.write_text(monitors + upstream + panels + toggles + setup)
         for _ in range(2):
             self.chezmoi('apply', str(self.entry))
-            self.assertEqual(self.entry.read_text(), monitors + upstream + personal + toggles)
+            self.assertEqual(self.entry.read_text(), monitors + setup + upstream + panels + toggles)
         for invalid in (monitors, monitors + toggles * 2, toggles + monitors):
             self.entry.write_text(invalid)
             with self.assertRaises(subprocess.CalledProcessError):

@@ -20,16 +20,9 @@ hl = {
 o = { window = function() end }
 require("hypr.monitors")
 local policy = require("hypr.launch_policy")
-package.preload["hypr.hlsovpp"] = function() return true end
-package.preload["hypr.omacontrol"] = function()
-  assert(starts.hdr == 1, "apply the monitor baseline before panel overrides")
-  return true
-end
+require("hypr.windows")
 assert(next(starts) == nil and next(events) == nil, "declarations must not start trackers")
-require("hypr.personal")
-assert(package.loaded["hypr.hlsovpp"] and package.loaded["hypr.omacontrol"],
-  "load both panels before returning to Omarchy")
-assert(launch_policy == policy, "publish the launcher interface")
+assert(policy.setup() == policy, "publish the launcher interface")
 policy.setup()
 assert(starts.hdr == 1 and starts.dnd == 1, "initialize each tracker once")
 assert(policy.hdr == hdr, "expose HDR readiness and ownership through the policy")
