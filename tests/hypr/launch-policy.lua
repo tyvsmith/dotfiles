@@ -6,24 +6,31 @@ package.loaded["hypr.dotfiles.hdr"] = { setup = function()
   return hdr
 end }
 package.loaded["hypr.dotfiles.dnd"] = { setup = function() starts.dnd = (starts.dnd or 0) + 1 end }
+local function noop() end
+local bound = false
 hl = {
-  env = function() end, config = function() end,
+  plugin = {}, config = noop, unbind = noop, curve = noop, animation = noop,
+  get_loaded_plugins = function() return {} end,
   on = function(event, fn)
+    if event == "hyprland.start" then return end
     assert(not events[event], "duplicate event handler: " .. event)
     events[event] = fn
   end,
   get_active_workspace = function() return { id = 1 } end,
   dispatch = function(action) rules[#rules + 1] = action end,
-  dsp = { focus = function(action) return action end },
+  dsp = { focus = function(action) return action end, layout = noop, window = { move = noop } },
 }
-o = { window = function() end }
-for _, module in ipairs({"input", "bindings", "looknfeel", "autostart"}) do
-  package.loaded["hypr.dotfiles." .. module] = true
-end
+o = { window = noop, rebind = noop, bind = function() bound = true end }
+-- Keep optional plugins in the user's home out of the offline test.
+local getenv = os.getenv
+os.getenv = function(key) return key == "HOME" and "/dev/null" or getenv(key) end
 package.loaded["hypr.hlsovpp"] = true
 local policy = require("hypr.dotfiles.launch_policy")
 assert(next(starts) == nil and next(events) == nil, "declarations must not start trackers")
 require("hypr.dotfiles")
+os.getenv = getenv
+assert(bound, "register personal key bindings")
+assert(lan_mouse.enter and lan_mouse.leave, "publish LAN Mouse hooks")
 assert(launch_policy == policy, "publish the launcher interface")
 policy.setup()
 assert(starts.hdr == 1 and starts.dnd == 1, "initialize each tracker once")

@@ -54,9 +54,9 @@ out. Streamed launches skip these hooks. An unwrapped local window with
 - finish active games and back up `~/.config/hypr` before switching
 - compare local edits, then restore Omarchy's stock `hyprland.lua`, `monitors.lua`, `input.lua`, `bindings.lua`, `looknfeel.lua` and `autostart.lua` together so old modules cannot run twice
 - keep a named `DP-1` rule in the unmanaged `~/.config/hypr/monitors.lua` before applying. Hyprland merges partial updates by output name. A wildcard or description alone can lose geometry when HDR starts
-- preserve panel settings and let OmaControl add its import when saving settings. The personal scrolling layout, column width and single-column fullscreen settings load last and override those panel controls
+- preserve panel settings and let OmaControl add its import when saving settings. The personal scrolling layout, column width, single-column fullscreen and workspace animation settings load last and override those panel controls
 - apply the new tree and check that `require("hypr.dotfiles")` appears once at the end
-- check scale 1 and 10-bit output with `hyprctl monitors` before testing a game. Selecting HDR alone does not enable 10-bit output
+- compare `hyprctl monitors` before, during and after a game. Check resolution, position, scale 1, 10-bit output and SDR brightness. Selecting HDR alone does not enable 10-bit output
 - verify a local HDR game, overlapping launches, exit, reload and wake, then a concurrent Punktfunk stream. Check actual HDR signaling as well as the reported preset
 
 To keep this machine's previous display settings, add this local rule after
