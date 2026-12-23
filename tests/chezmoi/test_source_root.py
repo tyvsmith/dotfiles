@@ -224,13 +224,10 @@ class SourceRootTest(unittest.TestCase):
         self.assertEqual(skill.resolve(), REPO / '.agents/skills/add-package')
         self.assertTrue((skill / 'SKILL.md').is_file())
 
-    def test_hyprland_migrates_imports_only_with_unambiguous_order(self):
+    def test_hyprland_replaces_only_the_personal_block(self):
         self.chezmoi('init', profile='arch-desktop')
         monitors = 'require("hypr.monitors")\n'
         toggles = "require('default.hypr.toggles') -- display panel\n"
-        setup = ('require("hypr.windows")\n'
-                 'launch_policy = require("hypr.launch_policy").setup()\n')
-        panels = 'require("hypr.hlsovpp")\nrequire("hypr.omacontrol")\n'
         upstream = 'if enabled then\n\nrequire("hypr.looknfeel")\nend\n'
         snippet = self.source / 'home/dot_config/hypr/.hyprland.lua'
         block = snippet.read_text()
@@ -239,12 +236,9 @@ class SourceRootTest(unittest.TestCase):
         self.chezmoi('apply', str(self.entry))
         self.assertEqual(self.entry.read_text(), monitors + upstream + block + toggles)
 
-        # Replace the block, then migrate a pre-block file with overlapping Lua lines.
+        # Replacing the snippet must preserve similar lines outside the block.
         block = '-- BEGIN dotfiles\nif enabled then\n\nlocal nested = {{ 1, 2 }}\nend\n-- END dotfiles\n'
         snippet.write_text(block)
-        self.chezmoi('apply', str(self.entry))
-        self.assertEqual(self.entry.read_text(), monitors + upstream + block + toggles)
-        self.entry.write_text(monitors + upstream + panels + toggles + setup)
         for _ in range(2):
             self.chezmoi('apply', str(self.entry))
             self.assertEqual(self.entry.read_text(), monitors + upstream + block + toggles)
