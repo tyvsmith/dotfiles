@@ -10,6 +10,7 @@ package.loaded["hypr.dnd"] = { setup = function() starts.dnd = (starts.dnd or 0)
 hl = {
   env = function() end, config = function() end,
   on = function(event, fn)
+    if event == "hyprland.start" then return end
     assert(not events[event], "duplicate event handler: " .. event)
     events[event] = fn
   end,
@@ -18,22 +19,16 @@ hl = {
   dsp = { focus = function(action) return action end },
 }
 o = { window = function() end }
+require("hypr.monitors")
 local policy = require("hypr.launch_policy")
-package.preload["hypr.hlsovpp"] = function() return true end
-package.preload["hypr.omacontrol"] = function() return true end
-package.preload["default.hypr.toggles"] = function()
-  assert(package.loaded["hypr.omacontrol"], "monitor overrides must precede toggles")
-  assert(not launch_policy, "start launch policy after toggles")
+package.loaded["hypr.hlsovpp"] = true
+package.preload["hypr.omacontrol"] = function()
+  assert(starts.hdr == 1, "apply the monitor baseline before panel overrides")
   return true
 end
-local setup = policy.setup
-policy.setup = function()
-  assert(next(starts) == nil and next(events) == nil, "declarations must not start trackers")
-  return setup()
-end
-dofile(arg[1])
-policy.setup = setup
-assert(package.loaded["hypr.hlsovpp"] and package.loaded["default.hypr.toggles"])
+assert(next(starts) == nil and next(events) == nil, "declarations must not start trackers")
+require("hypr.autostart")
+assert(package.loaded["hypr.omacontrol"], "load panel settings before returning to Omarchy")
 assert(launch_policy == policy, "publish the launcher interface")
 policy.setup()
 assert(starts.hdr == 1 and starts.dnd == 1, "initialize each tracker once")

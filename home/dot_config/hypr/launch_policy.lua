@@ -1,4 +1,4 @@
--- Declarations collect here; hyprland.lua starts the policies after configuration.
+-- Declarations collect here; autostart.lua starts policies after registration.
 local placement = require("hypr.placement")
 local monitors, started = {}, false
 local M = {}

@@ -42,10 +42,6 @@ class SourceRootTest(unittest.TestCase):
         self.config.write_text('')
         self.dest = self.root / 'destination'
         self.dest.mkdir()
-        # Supply the Omarchy-owned entrypoint even on headless CI.
-        self.hypr = self.dest / '.config/hypr/hyprland.lua'
-        self.hypr.parent.mkdir(parents=True)
-        self.hypr.write_text('require("hypr.monitors")\nrequire("default.hypr.toggles")\n')
 
     def chezmoi(self, *args, profile='debian-server', overrides=None):
         command = [
@@ -221,24 +217,18 @@ class SourceRootTest(unittest.TestCase):
         self.assertEqual(skill.resolve(), REPO / '.agents/skills/add-package')
         self.assertTrue((skill / 'SKILL.md').is_file())
 
-    def test_hyprland_preserves_panel_edits_and_migrations(self):
+    def test_hyprland_preserves_panel_edits(self):
         self.chezmoi('init', profile='arch-desktop')
-        panels = [self.hypr.with_name(name) for name in ('omacontrol.lua', 'hlsovpp.lua')]
-        paths = [str(self.hypr), *map(str, panels)]
-        with self.hypr.open('a') as entrypoint:
-            entrypoint.write('-- upstream change\nrequire("hypr.omacontrol")\n')
-        self.chezmoi('apply', '--force', *paths)
-        migrated = self.hypr.read_text()
-        self.assertIn('-- upstream change\n', migrated)
+        hypr = self.dest / '.config/hypr'
+        hypr.mkdir(parents=True)
+        panels = [hypr / name for name in ('omacontrol.lua', 'hlsovpp.lua')]
+        self.chezmoi('apply', *map(str, panels))
         for panel in panels:
             self.assertTrue(panel.read_text())
             panel.write_text('-- panel edit\n')
-        self.chezmoi('apply', '--force', *paths)
-        self.assertEqual(self.hypr.read_text(), migrated)
+        self.chezmoi('apply', '--force', *map(str, panels))
         for panel in panels:
             self.assertEqual(panel.read_text(), '-- panel edit\n')
-        subprocess.run(['lua', 'tests/chezmoi/launch-policy.lua', self.hypr], cwd=REPO,
-                       env=os.environ | {'HYPR_WORKSPACE': '6'}, check=True)
 
     def test_punktfunk_requires_gaming_even_on_omarchy(self):
         self.chezmoi('init', profile='arch-desktop')

@@ -1,4 +1,10 @@
--- Commands only; workspace destinations live in windows.lua.
+-- Omarchy loads this after monitors and before display toggles.
+-- Apply the HDR baseline before panel rules so saved monitor choices win.
+require("hypr.windows")
+launch_policy = require("hypr.launch_policy").setup()
+require("hypr.hlsovpp")
+require("hypr.omacontrol")
+
 local function exec_on_start(command)
   hl.on("hyprland.start", function() hl.exec_cmd(command) end)
 end
